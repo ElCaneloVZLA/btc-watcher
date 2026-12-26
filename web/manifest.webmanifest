@@ -1,0 +1,24 @@
+{
+  "name": "BTC Watcher — Quantitative Bitcoin Risk Engine",
+  "short_name": "BTC Watcher",
+  "description": "Anti-retrofitting quantitative & on-chain Bitcoin risk monitor (0-100), capital deployment advisor, and causal DCA backtester. 100% Open Source (MIT).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

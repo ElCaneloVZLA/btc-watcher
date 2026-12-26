@@ -1,0 +1,16 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Variables de entorno secretas
+.env
+
+# Archivos temporales
+*.tmp
+*.bak

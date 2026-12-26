@@ -1,0 +1,91 @@
+name: BTC Watcher Daily Risk & Live Dashboard Update
+
+on:
+  schedule:
+    # Daily automated run at 00:15 UTC
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+    inputs:
+      force_report:
+        description: "Force Telegram report outside Sunday cadence (only if secrets are configured)"
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: "Simulation mode (prints report only, no disk writes or Pages publish)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-watcher-daily
+  cancel-in-progress: false
+
+jobs:
+  evaluate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run daily quantitative risk pipeline
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DCA_BASE_USD: ${{ vars.DCA_BASE_USD || secrets.DCA_BASE_USD || '100' }}
+          BGEOMETRICS_API_TOKEN: ${{ secrets.BGEOMETRICS_API_TOKEN }}
+          BTC_RPC_URL: ${{ secrets.BTC_RPC_URL }}
+          BTC_RPC_USER: ${{ secrets.BTC_RPC_USER }}
+          BTC_RPC_PASS: ${{ secrets.BTC_RPC_PASS }}
+          LOG_LEVEL: "INFO"
+        run: |
+          EXTRA_FLAGS=""
+          if [ "${{ inputs.force_report }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --force-report"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --dry-run"
+          fi
+          python -m src.main $EXTRA_FLAGS
+
+      - name: Export updated static dashboard for GitHub Pages (docs/)
+        if: ${{ inputs.dry_run != true }}
+        env:
+          BGEOMETRICS_API_TOKEN: ${{ secrets.BGEOMETRICS_API_TOKEN }}
+          BTC_RPC_URL: ${{ secrets.BTC_RPC_URL }}
+          BTC_RPC_USER: ${{ secrets.BTC_RPC_USER }}
+          BTC_RPC_PASS: ${{ secrets.BTC_RPC_PASS }}
+          LOG_LEVEL: "INFO"
+        run: |
+          python -m src.dashboard --export-static docs --dry-run
+
+      - name: Commit daily audit log and refreshed GitHub Pages bundle
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/history_v1.csv data/state.json docs/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            UTC_TODAY=$(date -u +"%Y-%m-%d")
+            git commit -m "chore(data): daily BTC Watcher snapshot & Pages update (${UTC_TODAY})"
+            git push
+          fi

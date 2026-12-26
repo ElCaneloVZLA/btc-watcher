@@ -1,0 +1,29 @@
+# Contributing to BTC Watcher
+
+Thanks for your interest in contributing! This entire project is **100% open-source under the MIT License** — bug reports, quantitative model improvements, new free data fallbacks, UI enhancements, and documentation improvements are all welcome.
+
+## Core Engineering Principles
+
+1. **Strict Anti-Retrofitting (Zero Look-Ahead Bias):** Every historical metric, regression, standard deviation, and percentile on date $t$ MUST use strictly causal data $\le t$. PRs that introduce full-sample fitting or future leakage will not be accepted.
+2. **Zero Mandatory Paid APIs:** The engine must remain fully runnable out of the box with free public data providers and multi-tier fallbacks (optional API tokens or local Bitcoin Core RPC must remain optional).
+3. **Python ↔ JavaScript Backtest Parity:** If you change risk bands, multipliers, divergence cuts, or weekly trend veto logic in `src/dca_plan.py` / `src/backtest.py`, mirror the exact rule in `web/app.js` so the live GitHub Pages backtester stays 1:1 consistent.
+4. **Add Unit Tests:** Every model, provider fallback, backtest, or static export change must include unit tests in `tests/` and pass `pytest -v`.
+5. **Never Commit Private Data or Credentials:** Keep `.env`, API tokens, Telegram credentials, and personal portfolio figures out of commits (`.gitignore` already excludes `.env` and `.venv/`).
+
+## Local Development Setup
+
+```bash
+git clone https://github.com/ElCaneloVZLA/btc-watcher.git
+cd btc-watcher
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+pytest -v
+```
+
+## Opening a Pull Request
+
+1. Fork the repository and create a descriptive branch (`feat/new-fallback`, `fix/nupl-alignment`, etc.).
+2. Run `pytest -v` and confirm all tests pass.
+3. Open a Pull Request clearly describing the change, mathematical motivation, and test coverage.

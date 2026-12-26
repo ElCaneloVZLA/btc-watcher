@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTC Watcher — Quantitative Bitcoin Risk Engine</title>
+  <meta name="description" content="Anti-retrofitting quantitative &amp; on-chain Bitcoin risk monitor (0–100), capital deployment advisor, and causal DCA backtester. 100% Open Source (MIT)." />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BTC Watcher" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BTC Watcher — Quantitative Bitcoin Risk Engine (0–100)" />
+  <meta property="og:description" content="4 causal quantitative &amp; on-chain pillars (Power Law, NUPL, Momentum, Halving Spiral), zero look-ahead bias, interactive DCA backtest &amp; daily auto-updated dashboard." />
+  <meta property="og:image" content="https://elcanelovzla.github.io/btc-watcher/icons/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@ElCaneloVZLA" />
+  <meta name="twitter:image" content="https://elcanelovzla.github.io/btc-watcher/icons/og-preview.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="btc-badge">₿</div>
+        <div>
+          <h1>BTC WATCHER <span class="version-pill" id="modelVersion">v1.0</span></h1>
+          <p class="subtitle" data-i18n="brandSubtitle">Monitor Cuantitativo &amp; On-Chain de Riesgo Relativo · 100% Open Source &amp; Anti-Retrofitting</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="meta-chip">
+          <span class="dot-live" id="statusDot"></span>
+          <span id="statusText">Cargando datos en vivo...</span>
+        </div>
+
+        <div class="btn-group lang-switch" id="langSelector" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" data-lang="es">ES</button>
+          <button type="button" class="seg-btn" data-lang="en">EN</button>
+        </div>
+
+        <button class="btn btn-xcard" id="btnShareCard" type="button" data-i18n="btnShareCard">
+          📸 Tarjeta X
+        </button>
+        <button class="btn btn-secondary" id="btnDownloadBluepaper" type="button" data-i18n="btnBluepaper">
+          📘 Bluepaper
+        </button>
+        <button class="btn btn-secondary" id="btnExportCsv" type="button" data-i18n="btnExportCsv">
+          ⬇ CSV
+        </button>
+        <button class="btn btn-primary" id="btnRefresh" type="button" data-i18n="btnRefresh">
+          ↻ Actualizar
+        </button>
+        <a class="btn btn-secondary btn-github" href="https://github.com/ElCaneloVZLA/btc-watcher" target="_blank" rel="noopener noreferrer" title="GitHub Repository (MIT)">
+          ★ GitHub
+        </a>
+      </div>
+    </header>
+
+    <!-- Toast & Error banners -->
+    <div id="toastBanner" class="toast-banner hidden"></div>
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <!-- Hero Row: Risk Gauge | Market Pulse & Safety Brakes | Smart Buy Advisor -->
+    <section class="hero-grid">
+      <!-- Card 1: Composite Risk Gauge -->
+      <article class="card gauge-card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="cardRiskTitle">NIVEL DE RIESGO COMPUESTO</span>
+          <span class="alert-badge" id="alertHeaderBadge">—</span>
+        </div>
+
+        <div class="gauge-wrapper">
+          <svg viewBox="0 0 265 150" class="gauge-svg" aria-label="Bitcoin Risk Gauge 0 to 100">
+            <path id="arcSeg0" class="gauge-seg" stroke="#10b981" fill="none" stroke-width="18" />
+            <path id="arcSeg1" class="gauge-seg" stroke="#06b6d4" fill="none" stroke-width="18" />
+            <path id="arcSeg2" class="gauge-seg" stroke="#94a3b8" fill="none" stroke-width="18" />
+            <path id="arcSeg3" class="gauge-seg" stroke="#eab308" fill="none" stroke-width="18" />
+            <path id="arcSeg4" class="gauge-seg" stroke="#f97316" fill="none" stroke-width="18" />
+            <path id="arcSeg5" class="gauge-seg" stroke="#ef4444" fill="none" stroke-width="18" />
+
+            <text x="15" y="135" class="gauge-tick">0</text>
+            <text x="23" y="61" class="gauge-tick">20</text>
+            <text x="67" y="24" class="gauge-tick">35</text>
+            <text x="145" y="16" class="gauge-tick">55</text>
+            <text x="202" y="37" class="gauge-tick">70</text>
+            <text x="233" y="79" class="gauge-tick">85</text>
+            <text x="235" y="135" class="gauge-tick">100</text>
+
+            <g id="gaugeNeedleGroup" transform="translate(130, 130) rotate(-90)">
+              <polygon points="-4,0 0,-86 4,0" fill="#f8fafc" />
+              <circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" />
+            </g>
+          </svg>
+
+          <div class="gauge-readout">
+            <div class="gauge-score"><span id="riskScoreInt">--</span><small>/ 100</small></div>
+            <div class="phase-banner" id="phaseBanner">Cargando fase...</div>
+            <div class="climate-text" id="climateLabel">—</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Spot Price, Pillar Agreement & Weekly Trend Veto -->
+      <article class="card market-card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="cardPulseTitle">PULSO DE MERCADO &amp; FILTROS ESTRUCTURALES</span>
+          <span class="date-tag" id="evalDateUtc">----</span>
+        </div>
+
+        <div class="price-hero">
+          <div>
+            <span class="metric-label" data-i18n="lblSpotPrice">Precio Bitcoin (Spot UTC)</span>
+            <div class="btc-price" id="btcPriceUsd">$--</div>
+          </div>
+          <div class="price-substats">
+            <div>
+              <span class="metric-label" data-i18n="lblFairValueShort">Valor Justo (Power Law)</span>
+              <strong id="heroFairValue">$--</strong>
+            </div>
+            <div>
+              <span class="metric-label" data-i18n="lblBlockHeight">Bloque Actual</span>
+              <strong id="heroBlockHeight">#--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="signal-box">
+          <div class="signal-row">
+            <span class="metric-label" data-i18n="lblPillarConsensus">🤝 Acuerdo entre los 4 pilares</span>
+            <span class="pill" id="agreementBadge">—</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="dispersionBar" style="width: 0%"></div>
+          </div>
+          <div class="signal-caption" id="dispersionCaption">—</div>
+        </div>
+
+        <div class="veto-box" id="vetoBox">
+          <div class="signal-row">
+            <span class="metric-label" data-i18n="lblTrendVeto">🛡️ Veto de Tendencia Semanal (2 Domingos)</span>
+            <span class="pill" id="vetoBadge">—</span>
+          </div>
+          <div class="weekly-closes" id="weeklyClosesList">—</div>
+        </div>
+      </article>
+
+      <!-- Card 3: Smart Buy Advisor (Capital Today vs Periodic Savings) -->
+      <article class="card dca-card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="cardAdvisorTitle">ASESOR DE COMPRA INTELIGENTE</span>
+          <span class="mult-badge" id="dcaMultBadge">--</span>
+        </div>
+
+        <div class="advisor-tabs" id="advisorModeTabs" role="tablist">
+          <button type="button" class="adv-tab active" data-mode="capital" data-i18n="tabCapital">💡 Tengo $X hoy</button>
+          <button type="button" class="adv-tab" data-mode="periodic" data-i18n="tabPeriodic">📅 Ahorro mensual</button>
+        </div>
+
+        <!-- Mode 1: Capital Today -->
+        <div id="panelCapitalMode">
+          <div class="dca-calc-row">
+            <label for="capitalAvailableInput" class="metric-label" data-i18n="lblCapInput">¿Cuánto dinero tienes disponible hoy? ($ USD)</label>
+            <div class="input-group">
+              <span class="currency-prefix">$</span>
+              <input type="number" id="capitalAvailableInput" min="0" step="100" value="1000" />
+              <button type="button" class="btn btn-small btn-gold" id="btnApplyCapital" data-i18n="btnShouldBuy">¿Compro?</button>
+            </div>
+          </div>
+
+          <div class="verdict-banner" id="capVerdictBanner">Evaluando mercado...</div>
+
+          <div class="split-bar-track">
+            <div class="split-bar-buy" id="capSplitBarBuy" style="width: 50%"></div>
+          </div>
+
+          <div class="cap-split-grid">
+            <div class="cap-box cap-box-buy">
+              <span class="cap-box-label"><span data-i18n="lblBuyToday">Comprar Hoy</span> (<span id="capBuyPct">--%</span>)</span>
+              <div class="cap-box-amount" id="capBuyUsd">$--</div>
+              <span class="cap-box-sub" id="capBuySub">—</span>
+            </div>
+            <div class="cap-box cap-box-reserve">
+              <span class="cap-box-label"><span data-i18n="lblInReserve">En Reserva</span> (<span id="capReservePct">--%</span>)</span>
+              <div class="cap-box-amount reserve-amt" id="capReserveUsd">$--</div>
+              <span class="cap-box-sub" id="capWeeklyPlan">—</span>
+            </div>
+          </div>
+
+          <p class="cap-guidance" id="capGuidanceText">—</p>
+          <div class="cap-holder-note" id="capHolderNote">—</div>
+        </div>
+
+        <!-- Mode 2: Periodic DCA -->
+        <div id="panelPeriodicMode" class="hidden">
+          <div class="dca-calc-row">
+            <label for="dcaBaseInput" class="metric-label" data-i18n="lblDcaInput">Tu cuota normal de ahorro periódico ($ USD)</label>
+            <div class="input-group">
+              <span class="currency-prefix">$</span>
+              <input type="number" id="dcaBaseInput" min="0" step="10" value="100" />
+              <button type="button" class="btn btn-small" id="btnApplyDca" data-i18n="btnCalculate">Calcular</button>
+            </div>
+          </div>
+
+          <div class="dca-result-panel">
+            <div class="metric-label" data-i18n="lblSuggestedTranche">Monto sugerido para este tramo</div>
+            <div class="dca-amount" id="dcaAmountUsd">$--</div>
+            <div class="dca-action-text" id="dcaActionText">—</div>
+          </div>
+
+          <div id="operationalAlerts" class="operational-notes"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4 Quantitative Pillars -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 data-i18n="pillarsHeading">Desglose de los 4 Pilares Cuantitativos (Escala 0–100 sin sesgo de futuro)</h2>
+        <span class="section-hint" id="historyCoverageHint">—</span>
+      </div>
+
+      <div class="pillars-grid">
+        <!-- Pillar 1 -->
+        <article class="card pillar-card">
+          <div class="pillar-top">
+            <div>
+              <span class="pillar-tag" data-i18n="p1Tag">PILAR 1 · VALORACIÓN</span>
+              <h3 data-i18n="p1Title">Tendencia Power Law &amp; Rainbow</h3>
+            </div>
+            <span class="weight-pill" id="wPowerLaw">35%</span>
+          </div>
+          <div class="pillar-score-row">
+            <span class="pillar-score"><strong id="sPowerLaw">--</strong> / 100</span>
+            <span class="rainbow-chip" id="pRainbowBand">—</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barPowerLaw"></div></div>
+          <ul class="pillar-stats">
+            <li><span data-i18n="p1Fair">Valor justo hoy:</span> <strong id="pFairValue">$--</strong></li>
+            <li><span data-i18n="p1Dist">Desviación vs valor justo:</span> <strong id="pDistFair">--%</strong></li>
+            <li><span data-i18n="p1Sigma">Residuo histórico (σ):</span> <strong id="pZSigma">--σ</strong></li>
+          </ul>
+        </article>
+
+        <!-- Pillar 2 -->
+        <article class="card pillar-card">
+          <div class="pillar-top">
+            <div>
+              <span class="pillar-tag" data-i18n="p2Tag">PILAR 2 · RED ON-CHAIN</span>
+              <h3 data-i18n="p2Title">Ganancias No Realizadas (NUPL)</h3>
+            </div>
+            <span class="weight-pill" id="wNupl">35%</span>
+          </div>
+          <div class="pillar-score-row">
+            <span class="pillar-score"><strong id="sNupl">--</strong> / 100</span>
+            <span class="sub-chip" id="pNuplZone">—</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barNupl"></div></div>
+          <ul class="pillar-stats">
+            <li><span data-i18n="p2Raw">NUPL crudo actual:</span> <strong id="pNuplPct">--%</strong></li>
+            <li><span data-i18n="p2Source">Fuente activa:</span> <strong id="pNuplSource">--</strong></li>
+            <li><span data-i18n="p2Status">Estado del pilar:</span> <strong id="pNuplStatus">--</strong></li>
+          </ul>
+        </article>
+
+        <!-- Pillar 3 -->
+        <article class="card pillar-card">
+          <div class="pillar-top">
+            <div>
+              <span class="pillar-tag" data-i18n="p3Tag">PILAR 3 · MOMENTUM</span>
+              <h3 data-i18n="p3Title">Precio vs Coste Base / MM200</h3>
+            </div>
+            <span class="weight-pill" id="wMomentum">20%</span>
+          </div>
+          <div class="pillar-score-row">
+            <span class="pillar-score"><strong id="sMomentum">--</strong> / 100</span>
+            <span class="sub-chip" id="pMomSourceChip">—</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barMomentum"></div></div>
+          <ul class="pillar-stats">
+            <li><span data-i18n="p3Ref">Referencia activa:</span> <strong id="pMomRefUsd">$--</strong></li>
+            <li><span data-i18n="p3Dist">Distancia del precio:</span> <strong id="pMomDistPct">--%</strong></li>
+            <li><span data-i18n="p3Source">Fuente utilizada:</span> <strong id="pMomSourceFull">--</strong></li>
+          </ul>
+        </article>
+
+        <!-- Pillar 4 -->
+        <article class="card pillar-card">
+          <div class="pillar-top">
+            <div>
+              <span class="pillar-tag" data-i18n="p4Tag">PILAR 4 · CICLO TEMPORAL</span>
+              <h3 data-i18n="p4Title">Espiral de Halving (210k bloques)</h3>
+            </div>
+            <span class="weight-pill" id="wSpiral">10%</span>
+          </div>
+          <div class="pillar-score-row">
+            <span class="pillar-score"><strong id="sSpiral">--</strong> / 100</span>
+            <span class="sub-chip" id="pCyclePctChip">--%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barSpiral"></div></div>
+          <ul class="pillar-stats">
+            <li><span data-i18n="p4Epoch">Época / Días post-halving:</span> <strong id="pEpochDays">--</strong></li>
+            <li><span data-i18n="p4Rem">Bloques restantes:</span> <strong id="pBlocksRem">--</strong></li>
+            <li><span data-i18n="p4Next">Próx. Halving estimado:</span> <strong id="pNextHalvingDays">--</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Historical Charts -->
+    <section class="card charts-section">
+      <div class="charts-toolbar">
+        <div>
+          <h2 data-i18n="chartsHeading">Valuación Histórica Power Law + Bandas Rainbow &amp; Nivel de Riesgo (0–100)</h2>
+          <p class="chart-subtitle" data-i18n="chartsSubtitle">Pasa el cursor o desliza el dedo sobre los gráficos para inspeccionar cada día histórico sin retrofitting</p>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="btn-group" id="rangeSelector" role="group" aria-label="Time range">
+            <button type="button" class="seg-btn" data-days="365" data-i18n="rng1y">1A</button>
+            <button type="button" class="seg-btn" data-days="1095" data-i18n="rng3y">3A</button>
+            <button type="button" class="seg-btn active" data-days="2920" data-i18n="rng8y">8A</button>
+            <button type="button" class="seg-btn" data-days="0" data-i18n="rngAll">TODO</button>
+          </div>
+
+          <div class="btn-group" id="scaleSelector" role="group" aria-label="Price scale">
+            <button type="button" class="seg-btn active" data-scale="log">Log</button>
+            <button type="button" class="seg-btn" data-scale="linear" data-i18n="scaleLinear">Lineal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-legend">
+        <span><i class="leg-line" style="background:#f8fafc"></i> <span data-i18n="legPrice">Precio BTC</span></span>
+        <span><i class="leg-line" style="background:#38bdf8;border-style:dashed"></i> STH RP / MM200</span>
+        <span><i class="leg-dot" style="background:#ef4444"></i> <span data-i18n="legBubble">Burbuja (&gt;+1.6σ)</span></span>
+        <span><i class="leg-dot" style="background:#f97316"></i> <span data-i18n="legOver">Sobrecompra (+1.0σ)</span></span>
+        <span><i class="leg-dot" style="background:#eab308"></i> <span data-i18n="legFair">Valor Justo (OLS)</span></span>
+        <span><i class="leg-dot" style="background:#06b6d4"></i> <span data-i18n="legAccum">Acumulación (-0.8σ)</span></span>
+        <span><i class="leg-dot" style="background:#10b981"></i> <span data-i18n="legFire">Liquidación (-1.5σ)</span></span>
+      </div>
+
+      <div class="canvas-box price-canvas-box">
+        <canvas id="priceRainbowCanvas"></canvas>
+        <div id="priceTooltip" class="chart-tooltip hidden"></div>
+      </div>
+
+      <div class="subchart-header">
+        <span class="card-title" data-i18n="subchartTitle">HISTORIAL DEL SCORE DE RIESGO COMPUESTO (0–100) Y ZONAS EXTREMAS (&lt;20 COMPRA AGRESIVA | ≥70 TOMA DE GANANCIAS)</span>
+        <div class="overlay-toggles">
+          <label><input type="checkbox" id="chkShowSubscores" /> <span data-i18n="chkSubscores">Mostrar sub-scores de los 4 pilares</span></label>
+        </div>
+      </div>
+
+      <div class="canvas-box risk-canvas-box">
+        <canvas id="riskHistoryCanvas"></canvas>
+        <div id="riskTooltip" class="chart-tooltip hidden"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Causal Backtest Simulator: BTC Watcher vs Blind Fixed DCA -->
+    <section class="card backtest-section" id="backtestSection">
+      <div class="charts-toolbar">
+        <div>
+          <div class="bt-title-row">
+            <h2 data-i18n="btTitle">Simulador Histórico (Backtest Anti-Retrofitting): BTC Watcher vs. DCA Fijo</h2>
+            <span class="bt-honesty-pill" data-i18n="btHonestyBadge">✓ Mismo presupuesto · Cero datos futuros</span>
+          </div>
+          <p class="chart-subtitle" data-i18n="btSubtitle">Compara cuánto habrías acumulado invirtiendo el mismo presupuesto mensual en DCA ciego vs. siguiendo las reglas causales de BTC Watcher con reserva de efectivo.</p>
+        </div>
+      </div>
+
+      <div class="bt-controls">
+        <div class="bt-control-group">
+          <span class="bt-ctrl-label" data-i18n="btFromLabel">Desde:</span>
+          <div class="btn-group" id="btStartSelector" role="group">
+            <button type="button" class="seg-btn" data-start="2014-01-01">2014</button>
+            <button type="button" class="seg-btn" data-start="2017-01-01">2017</button>
+            <button type="button" class="seg-btn active" data-start="2020-01-01">2020</button>
+            <button type="button" class="seg-btn" data-start="2021-11-01" data-i18n="btPeak2021">2021 Techo</button>
+            <button type="button" class="seg-btn" data-start="2022-01-01">2022</button>
+            <button type="button" class="seg-btn" data-start="4Y" data-i18n="bt4y">4A</button>
+          </div>
+        </div>
+
+        <div class="bt-control-group">
+          <span class="bt-ctrl-label" data-i18n="btModeLabel">Estrategia:</span>
+          <div class="btn-group" id="btModeSelector" role="group">
+            <button type="button" class="seg-btn active" data-mode="accumulate" data-i18n="btModeAcc">Solo Compras</button>
+            <button type="button" class="seg-btn" data-mode="full_cycle" data-i18n="btModeFull">Ciclo Completo (+≥70)</button>
+          </div>
+        </div>
+
+        <div class="bt-control-group">
+          <label for="btBudgetInput" class="bt-ctrl-label" data-i18n="btBudgetLabel">Presupuesto/mes:</label>
+          <div class="input-group bt-budget-input-group">
+            <span class="currency-prefix">$</span>
+            <input type="number" id="btBudgetInput" min="10" step="50" value="100" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bt-kpi-grid">
+        <div class="bt-kpi">
+          <div class="bt-kpi-top">
+            <span class="metric-label" data-i18n="btKpiVal">Valor Final (BTC + Caja)</span>
+            <span class="bt-adv-pill" id="btValAdvBadge">--</span>
+          </div>
+          <div class="bt-kpi-main" id="btWatcherVal">$--</div>
+          <div class="bt-kpi-sub" id="btFixedVal">DCA Fijo: $--</div>
+        </div>
+
+        <div class="bt-kpi">
+          <div class="bt-kpi-top">
+            <span class="metric-label" data-i18n="btKpiBtc">BTC Acumulado</span>
+            <span class="bt-adv-pill" id="btBtcAdvBadge">--</span>
+          </div>
+          <div class="bt-kpi-main" id="btWatcherBtc">-- BTC</div>
+          <div class="bt-kpi-sub" id="btFixedBtc">DCA Fijo: -- BTC</div>
+        </div>
+
+        <div class="bt-kpi">
+          <div class="bt-kpi-top">
+            <span class="metric-label" data-i18n="btKpiAvg">Precio Promedio Compra</span>
+            <span class="bt-adv-pill" id="btAvgAdvBadge">--</span>
+          </div>
+          <div class="bt-kpi-main" id="btWatcherAvg">$--</div>
+          <div class="bt-kpi-sub" id="btFixedAvg">DCA Fijo: $--</div>
+        </div>
+
+        <div class="bt-kpi">
+          <div class="bt-kpi-top">
+            <span class="metric-label" data-i18n="btKpiDd">Drawdown Máximo</span>
+            <span class="bt-adv-pill" id="btDdAdvBadge">--</span>
+          </div>
+          <div class="bt-kpi-main" id="btWatcherDd">--%</div>
+          <div class="bt-kpi-sub" id="btFixedDd">DCA Fijo: --%</div>
+        </div>
+      </div>
+
+      <div class="chart-legend">
+        <span><i class="leg-line" style="background:#f59e0b"></i> <span data-i18n="btLegWatcher">BTC Watcher Dinámico</span></span>
+        <span><i class="leg-line" style="background:#38bdf8"></i> <span data-i18n="btLegFixed">DCA Fijo (ciego)</span></span>
+        <span><i class="leg-line" style="background:#64748b;border-style:dashed"></i> <span data-i18n="btLegBudget">Capital Acumulado</span></span>
+      </div>
+
+      <div class="canvas-box bt-canvas-box">
+        <canvas id="backtestCanvas"></canvas>
+        <div id="backtestTooltip" class="chart-tooltip hidden"></div>
+      </div>
+
+      <div class="bt-footnote" id="btFootnote">—</div>
+    </section>
+
+    <!-- Bottom Row: Master Table + Spiral Clock | Executive Report + Audit Log -->
+    <section class="bottom-grid">
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title" id="masterTableTitle">TABLA MAESTRA: ¿QUÉ HACER CON TU CAPITAL EN CADA ZONA DE RIESGO?</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="dcaBandsTable">
+            <thead id="dcaBandsThead">
+              <tr>
+                <th>Riesgo</th>
+                <th>Fase de Mercado</th>
+                <th>¿Comprar?</th>
+                <th>Comprar Hoy</th>
+                <th>En Reserva</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="spiral-dial-box">
+          <div class="spiral-info">
+            <span class="card-title" data-i18n="spiralTitle">RELOJ CIRCULAR DEL CICLO DE HALVING</span>
+            <p id="spiralNarrative" class="spiral-desc">—</p>
+          </div>
+          <svg viewBox="0 0 160 160" class="spiral-svg" aria-label="Halving Cycle Circular Clock">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="#1e293b" stroke-width="12" />
+            <circle id="spiralProgressCircle" cx="80" cy="80" r="58" fill="none" stroke="#f59e0b" stroke-width="12"
+                    stroke-linecap="round" transform="rotate(-90 80 80)" stroke-dasharray="0 365" />
+            <circle id="spiralPeakMarker" cx="80" cy="22" r="4.5" fill="#ef4444" />
+            <circle id="spiralTroughMarker" cx="80" cy="138" r="4.5" fill="#10b981" />
+            <circle id="spiralCurrentMarker" cx="80" cy="22" r="6.5" fill="#f8fafc" stroke="#f59e0b" stroke-width="3" />
+            <text x="80" y="76" text-anchor="middle" class="spiral-center-pct" id="spiralCenterPct">--%</text>
+            <text x="80" y="95" text-anchor="middle" class="spiral-center-sub" id="spiralCenterSub">del ciclo</text>
+          </svg>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="reportTitle">REPORTE EJECUTIVO &amp; BITÁCORA AUDITABLE (history_v1.csv)</span>
+          <button type="button" class="btn btn-small" id="btnCopyReport" data-i18n="btnCopyReport">Copiar resumen</button>
+        </div>
+        <pre class="report-pre" id="textReportPre">Generando resumen ejecutivo...</pre>
+
+        <div class="log-header">
+          <span class="card-title" data-i18n="logTitle">ÚLTIMOS REGISTROS DIARIOS</span>
+          <span class="section-hint" id="localLogCount">0</span>
+        </div>
+        <div class="table-wrap log-table-wrap">
+          <table class="data-table compact-table" id="localHistoryTable">
+            <thead>
+              <tr>
+                <th data-i18n="colDate">Fecha UTC</th>
+                <th data-i18n="colPrice">Precio</th>
+                <th data-i18n="colScore">Score</th>
+                <th data-i18n="colPhase">Fase DCA</th>
+                <th data-i18n="colAmount">Monto</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Open Source Footer -->
+    <footer class="site-footer">
+      <div class="footer-left">
+        <strong>₿ BTC Watcher</strong> · <span data-i18n="footerMit">100% Open Source (MIT) · Construido en público por</span>
+        <a href="https://x.com/ElCaneloVZLA" target="_blank" rel="noopener noreferrer">@ElCaneloVZLA</a>
+        · <a href="https://github.com/ElCaneloVZLA/btc-watcher" target="_blank" rel="noopener noreferrer">GitHub</a>
+        · <a href="./bluepaper.html" target="_blank" rel="noopener noreferrer">Bluepaper</a>
+      </div>
+      <div class="footer-right" data-i18n="footerDisclaimer">
+        Herramienta estadística educativa. No constituye asesoramiento financiero.
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
