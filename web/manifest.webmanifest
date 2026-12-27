@@ -4,8 +4,8 @@
   "description": "Anti-retrofitting quantitative & on-chain Bitcoin risk monitor (0-100), capital deployment advisor, and causal DCA backtester. 100% Open Source (MIT).",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#080809",
+  "theme_color": "#080809",
   "orientation": "portrait-primary",
   "icons": [
     {

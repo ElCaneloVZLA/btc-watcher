@@ -3,23 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BTC Watcher v1.0 — Bluepaper: Filosofía y Guía Maestra</title>
+  <title>BTC Watcher v1.0 — Bluepaper</title>
   <style>
+    @font-face {
+      font-family: "SwissGrotesk";
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: block;
+      src: url("./fonts/neogrotesk-latin.woff2") format("woff2");
+    }
+
     :root {
-      --ink: #0f172a;
-      --ink-soft: #334155;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --bg-page: #f8fafc;
-      --bg-paper: #ffffff;
-      --btc-amber: #d97706;
-      --btc-amber-bg: #fffbeb;
-      --green: #059669;
-      --green-bg: #ecfdf5;
-      --blue: #0284c7;
-      --blue-bg: #f0f9ff;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
+      --bg: #080809;
+      --surface: #111113;
+      --hairline: #1f1f23;
+      --white: #fafafa;
+      --soft: #d4d4d8;
+      --muted: #71717a;
+      --btc: #f7931a;
+      --green: #22c55e;
+      --red: #ef4444;
     }
 
     * {
@@ -29,120 +32,136 @@
     }
 
     body {
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg-page);
-      color: var(--ink);
+      font-family: "SwissGrotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.005em;
+      background: var(--bg);
+      color: var(--white);
       line-height: 1.65;
-      padding: 28px 16px 56px;
+      padding: 36px 20px 64px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .paper {
-      max-width: 900px;
+      max-width: 860px;
       margin: 0 auto;
-      background: var(--bg-paper);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 44px 52px;
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 48px 56px;
     }
 
     @media (max-width: 680px) {
       .paper {
-        padding: 26px 20px;
+        padding: 28px 20px;
       }
     }
 
-    .top-utility {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .doc-tag {
-      display: inline-flex;
+    .top-actions {
+      display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--btc-amber);
-      background: var(--btc-amber-bg);
-      border: 1px solid #fde68a;
-      padding: 5px 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--soft);
+      border: 1px solid var(--hairline);
       border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 400;
+    }
+
+    .back-link:hover {
+      color: var(--white);
+      border-color: var(--btc);
+    }
+
+    .doc-brand {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .doc-brand span {
+      color: var(--btc);
+      margin-right: 6px;
     }
 
     .print-btn {
       cursor: pointer;
-      background: #0f172a;
-      color: #ffffff;
-      border: none;
-      border-radius: 9px;
-      padding: 8px 16px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      transition: opacity 0.15s ease;
-    }
-
-    .print-btn:hover {
-      opacity: 0.88;
-    }
-
-    header.cover {
-      margin-bottom: 34px;
-    }
-
-    header.cover h1 {
-      font-size: 2.05rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--ink);
-      margin-bottom: 10px;
-    }
-
-    header.cover .lead {
-      font-size: 1.08rem;
-      color: var(--ink-soft);
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 0.78rem;
       font-weight: 500;
     }
 
-    header.cover .meta {
+    .print-btn:hover {
+      border-color: var(--btc);
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 200;
+      letter-spacing: -0.035em;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    header .lead {
+      font-size: 1rem;
+      color: var(--soft);
+      font-weight: 300;
+    }
+
+    header .meta {
       margin-top: 12px;
-      font-size: 0.83rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
     h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--ink);
-      margin: 34px 0 14px;
+      font-size: 1.18rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      margin: 36px 0 14px;
       padding-bottom: 8px;
-      border-bottom: 2px solid #f1f5f9;
+      border-bottom: 1px solid var(--hairline);
     }
 
     h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--ink);
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--white);
       margin: 20px 0 8px;
     }
 
     p {
       margin-bottom: 12px;
-      color: var(--ink-soft);
+      color: var(--soft);
+      font-size: 0.92rem;
     }
 
     ul, ol {
-      margin: 8px 0 16px 22px;
-      color: var(--ink-soft);
+      margin: 8px 0 16px 20px;
+      color: var(--soft);
+      font-size: 0.92rem;
     }
 
     li {
@@ -150,403 +169,306 @@
     }
 
     strong {
-      color: var(--ink);
+      color: var(--white);
+      font-weight: 500;
     }
 
     code {
       font-family: "Cascadia Code", "Consolas", monospace;
-      font-size: 0.88em;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 2px 6px;
-      border-radius: 5px;
+      font-size: 0.85em;
+      color: var(--white);
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      padding: 1px 6px;
+      border-radius: 4px;
     }
 
-    .callout {
-      border-radius: 12px;
-      padding: 15px 18px;
-      margin: 18px 0;
-      font-size: 0.93rem;
-    }
-
-    .callout-title {
-      font-weight: 800;
-      margin-bottom: 5px;
-      display: block;
-    }
-
-    .callout-amber {
-      background: var(--btc-amber-bg);
-      border-left: 4px solid #f59e0b;
-      color: #78350f;
-    }
-
-    .callout-green {
-      background: var(--green-bg);
-      border-left: 4px solid var(--green);
-      color: #064e3b;
-    }
-
-    .callout-blue {
-      background: var(--blue-bg);
-      border-left: 4px solid var(--blue);
-      color: #0c4a6e;
-    }
-
-    .callout-red {
-      background: var(--red-bg);
-      border-left: 4px solid var(--red);
-      color: #7f1d1d;
-    }
-
-    /* Diagrama visual de los 4 sensores */
-    .diagram-grid {
+    .sensor-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin: 18px 0 8px;
+      gap: 10px;
+      margin: 18px 0 22px;
     }
 
-    @media (max-width: 720px) {
-      .diagram-grid {
+    @media (max-width: 700px) {
+      .sensor-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .sensor-pill-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 13px;
-      text-align: center;
+    .sensor-cell {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 14px;
     }
 
-    .sensor-weight {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      background: #0f172a;
-      color: #f59e0b;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .sensor-pill-card h4 {
-      font-size: 0.88rem;
-      font-weight: 800;
+    .sensor-cell .w {
+      font-size: 0.74rem;
+      color: var(--btc);
+      display: block;
       margin-bottom: 4px;
-      color: var(--ink);
+      font-variant-numeric: tabular-nums;
     }
 
-    .sensor-pill-card span {
-      font-size: 0.78rem;
+    .sensor-cell h4 {
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .sensor-cell span {
+      font-size: 0.76rem;
       color: var(--muted);
       display: block;
     }
 
-    .diagram-arrow {
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.86rem;
-      color: var(--btc-amber);
-      margin: 8px 0 18px;
+    .note-block {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-left: 2px solid var(--btc);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      font-size: 0.88rem;
+      color: var(--soft);
     }
 
-    .sensor-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
+    .note-green {
+      border-left-color: var(--green);
     }
 
-    .sensor-card h3 {
-      margin-top: 0;
+    .note-red {
+      border-left-color: var(--red);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 16px 0 22px;
-      font-size: 0.87rem;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
     }
 
     th {
-      background: #0f172a;
-      color: #ffffff;
       text-align: left;
-      padding: 10px 12px;
-      font-size: 0.76rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    th:first-child {
-      border-top-left-radius: 8px;
-    }
-
-    th:last-child {
-      border-top-right-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 1px solid var(--hairline);
     }
 
     td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      color: var(--ink-soft);
+      padding: 10px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--soft);
       vertical-align: top;
     }
 
-    tr:nth-child(even) td {
-      background: #f8fafc;
-    }
-
     footer {
-      margin-top: 36px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      margin-top: 38px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.76rem;
       color: var(--muted);
-      text-align: center;
+      display: flex;
+      justify-content: space-between;
     }
 
     @media print {
       body {
         background: #ffffff;
+        color: #111111;
         padding: 0;
       }
       .paper {
-        box-shadow: none;
+        background: #ffffff;
         border: none;
         padding: 12px 16px;
         max-width: 100%;
       }
+      p, li, td, .lead, .note-block {
+        color: #222222;
+      }
+      h1, h2, h3, strong, code {
+        color: #000000;
+      }
+      .sensor-cell, .note-block, code {
+        background: #fafafa;
+        border-color: #dddddd;
+      }
+      th, td, h2, .top-bar, footer {
+        border-color: #dddddd;
+      }
       .no-print {
         display: none !important;
-      }
-      .sensor-card, .callout, table {
-        break-inside: avoid;
       }
     }
   </style>
 </head>
 <body>
   <main class="paper">
-    <div class="top-utility">
-      <span class="doc-tag">₿ BTC Watcher v1.0 · Bluepaper Oficial</span>
-      <div style="display:flex;gap:10px;align-items:center;" class="no-print">
-        <a href="./index.html" style="text-decoration:none;color:#0f172a;font-weight:700;font-size:0.84rem;padding:8px 14px;border:1px solid #cbd5e1;border-radius:9px;">← Volver al Dashboard</a>
-        <button class="print-btn" type="button" onclick="window.print()">
-          🖨️ Imprimir / Guardar como PDF
-        </button>
+    <div class="top-bar">
+      <div class="doc-brand"><span>₿</span>BTC Watcher v1.0 · Bluepaper</div>
+      <div class="top-actions no-print">
+        <a class="back-link" href="./index.html">← Dashboard</a>
+        <button class="print-btn" type="button" onclick="window.print()">Guardar como PDF</button>
       </div>
     </div>
 
-    <header class="cover">
-      <h1>BTC Watcher v1.0 — La Filosofía y Guía Maestra</h1>
+    <header>
+      <h1>Filosofía y guía maestra del modelo</h1>
       <p class="lead">
-        Cómo saber con datos objetivos si hoy conviene comprar Bitcoin, cuánto meter de tu dinero disponible y cuánto guardar en reserva (sin adivinar el futuro).
+        Cómo evaluar con datos objetivos si hoy conviene comprar Bitcoin, cuánto desplegar de tu capital disponible y cuánto conservar en reserva, sin sesgo de futuro.
       </p>
-      <p class="meta">Versión del Modelo: <code>v1.0</code> · Arquitectura 100 % Local y Sin Sesgo de Futuro (Anti-Retrofitting)</p>
+      <p class="meta">Modelo v1.0 · Cálculo 100 % local y causal</p>
     </header>
 
     <section>
-      <h2>La Idea Central en 1 Minuto</h2>
+      <h2>La idea central</h2>
       <p>
-        Cuando alguien quiere entrar o ahorrar en Bitcoin se topa siempre con la misma duda real:
-        <strong>"Tengo un dinero disponible hoy (por ejemplo, $1,000). ¿Compro ahora mismo, entro solo con una parte o mejor espero porque está caro?"</strong>
+        Quien quiere invertir en Bitcoin enfrenta siempre una decisión práctica:
+        <strong>"Tengo un capital disponible hoy (por ejemplo, $1,000). ¿Compro ahora, entro solo con una fracción o espero?"</strong>
       </p>
       <p>
-        Comprar siempre a ciegas sin mirar el precio tiene un defecto evidente: pones el mismo dinero en plena burbuja carísima que cuando el mercado está en oferta. <strong>BTC Watcher v1.0</strong> resuelve esto con tres principios simples:
+        Comprar a ciegas asigna el mismo dinero en plena burbuja que en una liquidación histórica. BTC Watcher v1.0 ordena esa decisión con tres principios:
       </p>
       <ol>
-        <li><strong>Mide la "temperatura" real de Bitcoin de <code>0 a 100</code>:</strong> cerca de <strong>0</strong> el mercado está congelado por el miedo (precios de oferta histórica); cerca de <strong>100</strong> el mercado hierve de euforia (peligro alto de caída).</li>
-        <li><strong>No confía en un solo indicador:</strong> consulta <strong>4 sensores independientes</strong> que miran a Bitcoin desde cuatro ángulos distintos para que ninguna noticia aislada engañe al sistema.</li>
-        <li><strong>Se adapta a tu situación real en dos modos:</strong>
-          <ul>
-            <li><strong>Modo Principal ("💡 Tengo $X hoy"):</strong> pensado para quien empieza hoy o tiene un capital puntual. Nunca te pide dinero que no tienes: divide tu propio capital (<code>100%</code>) entre <strong>cuánto comprar hoy</strong> y <strong>cuánto guardar en reserva</strong> para las próximas semanas.</li>
-            <li><strong>Modo Secundario ("📅 Ahorro mensual"):</strong> pensado para quien separa una cuota periódica de su sueldo, comprando más en descuentos y guardando efectivo cuando el mercado se recalienta.</li>
-          </ul>
-        </li>
+        <li><strong>Temperatura objetiva de 0 a 100:</strong> cerca de <code>0</code> refleja miedo y descuento extremo; cerca de <code>100</code> refleja euforia y sobrevaloración.</li>
+        <li><strong>Cuatro sensores independientes:</strong> ninguna señal individual domina por completo el diagnóstico.</li>
+        <li><strong>Dos modos operativos:</strong> <em>Capital hoy</em> (divide tu dinero actual entre compra inmediata y reserva semanal sin exceder nunca el 100 %) y <em>Ahorro mensual</em> (modula una cuota recurrente de ingresos).</li>
       </ol>
     </section>
 
     <section>
-      <h2>1. Los 4 Sensores del Sistema (Explicados en Simple)</h2>
+      <h2>1. Los cuatro sensores independientes</h2>
       <p>
-        Igual que un buen médico nunca diagnostica mirando solo el termómetro —sino que combina temperatura, presión arterial, análisis de sangre y edad del paciente—, este modelo une <strong>4 miradas independientes</strong>:
+        Igual que un diagnóstico clínico combina varios exámenes independientes en lugar de mirar un único síntoma, el sistema pondera cuatro dimensiones complementarias:
       </p>
 
-      <div class="diagram-grid">
-        <div class="sensor-pill-card">
-          <span class="sensor-weight">Peso: 35%</span>
-          <h4>1. Mapa de Largo Plazo</h4>
-          <span>Power Law y Bandas Arcoíris desde 2009</span>
+      <div class="sensor-grid">
+        <div class="sensor-cell">
+          <span class="w">35%</span>
+          <h4>Mapa secular</h4>
+          <span>Power Law y bandas de desviación desde 2009</span>
         </div>
-        <div class="sensor-pill-card">
-          <span class="sensor-weight">Peso: 35%</span>
-          <h4>2. Radiografía de Bolsillos</h4>
-          <span>Ganancias o pérdidas en la red (NUPL)</span>
+        <div class="sensor-cell">
+          <span class="w">35%</span>
+          <h4>Red on-chain</h4>
+          <span>Ganancias o pérdidas latentes (NUPL)</span>
         </div>
-        <div class="sensor-pill-card">
-          <span class="sensor-weight">Peso: 20%</span>
-          <h4>3. Termómetro Reciente</h4>
-          <span>Precio vs. Promedio de 200 días</span>
+        <div class="sensor-cell">
+          <span class="w">20%</span>
+          <h4>Momentum</h4>
+          <span>Precio frente a STH RP o media de 200 días</span>
         </div>
-        <div class="sensor-pill-card">
-          <span class="sensor-weight">Peso: 10%</span>
-          <h4>4. Reloj del Halving</h4>
-          <span>Estación del ciclo de 4 años</span>
+        <div class="sensor-cell">
+          <span class="w">10%</span>
+          <h4>Ciclo Halving</h4>
+          <span>Fase dentro de los 210,000 bloques</span>
         </div>
       </div>
-      <div class="diagram-arrow">⬇ Se combinan en el Nivel de Riesgo (0 a 100) ➔ Asesor de Compra Inteligente</div>
 
-      <div class="sensor-card">
-        <h3>Sensor 1: El Mapa de Largo Plazo — Power Law y Arcoíris (Vale 35%)</h3>
-        <p><strong>La pregunta que responde:</strong> <em>Comparado con toda su historia de crecimiento desde que nació en 2009, ¿el precio de hoy se adelantó demasiado o se quedó muy atrás?</em></p>
-        <p><strong>En simple:</strong> Igual que internet o la telefonía móvil, Bitcoin ha crecido siguiendo una ruta natural a medida que más personas e instituciones lo adoptan (<em>Ley de Potencia</em>). El sistema traza esa "carretera central" (<em>Valor Justo</em>) y dibuja 7 carriles de colores alrededor: si el precio se sale hacia los carriles rojos por arriba es burbuja; si cae a los carriles verdes por abajo es oferta histórica.</p>
-      </div>
+      <h3>1. Mapa de largo plazo — Power Law y Rainbow (35%)</h3>
+      <p>Evalúa si el precio actual se adelantó o se rezagó frente a la curva histórica de adopción de Bitcoin desde el bloque Génesis (2009), clasificando la distancia en 7 bandas de desviación estándar.</p>
 
-      <div class="sensor-card">
-        <h3>Sensor 2: La Radiografía de Bolsillos — Ganancias en la Red / NUPL (Vale 35%)</h3>
-        <p><strong>La pregunta que responde:</strong> <em>Si sumamos a todas las personas que hoy tienen Bitcoin, ¿están ganando muchísimo dinero o están perdiendo?</em></p>
-        <p><strong>En simple:</strong> Como la blockchain es pública, sabemos a qué precio se movió por última vez cada moneda. Cuando casi todos acumulan ganancias enormes sin cobrar, la tentación de vender de golpe es altísima (<strong>riesgo alto</strong>). Cuando la mayoría está en pérdidas y vende por miedo (<em>capitulación</em>), suelen formarse los mejores pisos de compra (<strong>riesgo muy bajo</strong>).</p>
-      </div>
+      <h3>2. Radiografía on-chain — NUPL (35%)</h3>
+      <p>Compara el valor actual de mercado contra el precio al que se movió por última vez cada moneda en la blockchain. Ganancias agregadas extremas anticipan presión vendedora; pérdidas netas reflejan capitulación.</p>
 
-      <div class="sensor-card">
-        <h3>Sensor 3: El Termómetro del Momento — Precio vs. Promedio Reciente (Vale 20%)</h3>
-        <p><strong>La pregunta que responde:</strong> <em>¿Qué tan estirado está el precio hoy respecto al promedio de los últimos meses?</em></p>
-        <p><strong>En simple:</strong> Compara el precio actual contra el costo promedio de los compradores recientes (<em>STH Realized Price</em>) o, si ese dato público trae retraso, contra el <strong>promedio de los últimos 200 días (<code>MM200</code>)</strong>. Si subió demasiado rápido frente a ese promedio, va recalentado; si cayó muy por debajo, el pesimismo ya está descontado.</p>
-      </div>
+      <h3>3. Termómetro reciente — Precio vs. STH / MM200 (20%)</h3>
+      <p>Mide el estiramiento del precio frente al coste promedio de los últimos meses (o frente a la media móvil de 200 días si el dato público presenta más de 4 días de retraso).</p>
 
-      <div class="sensor-card">
-        <h3>Sensor 4: El Reloj Interno de Bitcoin — Ciclo del Halving (Vale 10%)</h3>
-        <p><strong>La pregunta que responde:</strong> <em>¿En qué "estación" del ciclo de 4 años de Bitcoin estamos hoy?</em></p>
-        <p><strong>En simple:</strong> Cada <code>210,000</code> bloques (~4 años) la creación de nuevos bitcoins se reduce a la mitad (<em>Halving</em>). Históricamente, entre 12 y 16 meses después del Halving (<code>~28%</code> del ciclo) suele darse el "verano" más caliente, y hacia el tercer año (<code>~78%</code> del ciclo) el "invierno" de precios bajos. Pesa solo <code>10%</code> porque sirve de brújula temporal, pero nunca manda más que la realidad del precio (<code>90%</code>).</p>
+      <h3>4. Reloj del protocolo — Ciclo del Halving (10%)</h3>
+      <p>Ubica en qué estación del ciclo de 210,000 bloques (~4 años) estamos: históricamente la mayor euforia tiende a concentrarse cerca del <code>28%</code> del ciclo (12–16 meses post-halving) y los suelos cerca del <code>78%</code>.</p>
+    </section>
+
+    <section>
+      <h2>2. Cero sesgo de futuro (Anti-retrofitting)</h2>
+      <div class="note-block">
+        Muchos modelos públicos ajustan una curva con los precios actuales y la proyectan hacia años pasados. BTC Watcher prohíbe esa práctica: cada día histórico se calcula exclusivamente con los datos que existían hasta esa fecha, promediando un 50 % de percentil histórico total y un 50 % de percentil móvil de 8 años (2,920 días).
       </div>
     </section>
 
     <section>
-      <h2>2. La Regla de Oro: "Prohibido Hacer Trampa con el Futuro"</h2>
-      <div class="callout callout-amber">
-        <span class="callout-title">Por qué este modelo es distinto a los gráficos de redes sociales</span>
-        Muchos gráficos famosos trazan una línea perfecta usando los precios de hoy y luego miran hacia atrás diciendo <em>"¡mira qué bien predijo el techo de 2017!"</em>. Eso es como llenar el boleto de lotería el lunes mirando los resultados del domingo.
-      </div>
-      <p>
-        <code>BTC Watcher v1.0</code> tiene prohibido hacer esa trampa: cada día histórico se calcula <strong>únicamente con los datos que existían hasta ese día</strong>, equilibrando un <strong>50 % de memoria histórica completa</strong> (desde 2010) con un <strong>50 % de memoria moderna</strong> (los últimos 8 años / 2 ciclos de Halving).
-      </p>
-    </section>
-
-    <section>
-      <h2>3. Cómo Decidir tu Compra Según tu Caso</h2>
-
-      <h3>Caso A (Modo Principal): "Estoy empezando hoy y tengo $1,000 disponibles. ¿Debería comprar?"</h3>
-      <p>
-        Si empiezas hoy desde cero, solo cuentas con el dinero que tienes en la mano (<code>100%</code>). La pestaña <strong>"💡 Tengo $X hoy"</strong> nunca te pide más de lo que tienes: te da un veredicto directo (<strong>SÍ</strong> o <strong>NO</strong>) y divide tu capital entre compra inmediata y reserva prudente:
-      </p>
-
+      <h2>3. Matriz de decisión para quien empieza hoy (ejemplo $1,000)</h2>
       <table>
         <thead>
           <tr>
-            <th>Riesgo (0–100)</th>
-            <th>Veredicto</th>
-            <th>Comprar Hoy (Normal)</th>
-            <th>Comprar Hoy (en invierno bajo MM200)</th>
-            <th>Qué haces con el resto (En Reserva)</th>
+            <th>Riesgo</th>
+            <th>Decisión</th>
+            <th>Comprar hoy (normal)</th>
+            <th>Comprar hoy (bajo MM200)</th>
+            <th>Reserva</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>0 a 20</strong></td>
-            <td>🟢 <strong>SÍ, COMPRAR · ZONA DE OFERTA</strong></td>
-            <td><strong>75%</strong> ($750)</td>
-            <td><strong>50%</strong> ($500)</td>
-            <td>Repartes la reserva ($250 o $500) en <strong>4 compras semanales</strong> por si baja un poco más antes de despegar.</td>
+            <td><strong>0 – 20</strong></td>
+            <td>Sí, comprar (oferta)</td>
+            <td>75% ($750)</td>
+            <td>50% ($500)</td>
+            <td>Resto en 4 tramos semanales.</td>
           </tr>
           <tr>
-            <td><strong>20 a 35</strong></td>
-            <td>🔵 <strong>SÍ, ENTRAR ESCALONADO</strong></td>
-            <td><strong>40%</strong> ($400)</td>
-            <td><strong>30%</strong> ($300)</td>
-            <td>Repartes el 60%–70% restante en <strong>4 semanas</strong> guardando munición por si baja a zona &lt; 20.</td>
+            <td><strong>20 – 35</strong></td>
+            <td>Sí, escalonado</td>
+            <td>40% ($400)</td>
+            <td>30% ($300)</td>
+            <td>Resto en 4 tramos semanales.</td>
           </tr>
           <tr>
-            <td><strong>35 a 55</strong></td>
-            <td>⚪ <strong>SÍ, PERO POCO A POCO</strong></td>
-            <td><strong>20%</strong> ($200)</td>
-            <td><strong>15%</strong> ($150)</td>
-            <td>Precio razonable pero sin ganga: entras suave y repartes el resto a lo largo de <strong>6 semanas</strong>.</td>
+            <td><strong>35 – 55</strong></td>
+            <td>Sí, gradual</td>
+            <td>20% ($200)</td>
+            <td>15% ($150)</td>
+            <td>Resto en 6 tramos semanales.</td>
           </tr>
           <tr>
-            <td><strong>55 a 70</strong></td>
-            <td>🟡 <strong>NO COMPRAR HOY · ESPERAR</strong></td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>100% en espera ($1,000):</strong> evita entrar arriba cuando el mercado ya está recalentado.</td>
+            <td><strong>55 – 70</strong></td>
+            <td>No comprar · Esperar</td>
+            <td>0% ($0)</td>
+            <td>0% ($0)</td>
+            <td>100% en liquidez hasta riesgo &lt; 50.</td>
           </tr>
           <tr>
-            <td><strong>70 a 85</strong></td>
-            <td>🟠 <strong>NO COMPRAR · RIESGO ALTO</strong></td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>100% en espera.</strong> <em>(Si ya tenías BTC comprado antes, retiras 5% a 10% de ganancias).</em></td>
+            <td><strong>70 – 85</strong></td>
+            <td>No comprar · Riesgo alto</td>
+            <td>0% ($0)</td>
+            <td>0% ($0)</td>
+            <td>100% en espera (si ya tienes BTC: retirar 5%–10%).</td>
           </tr>
           <tr>
-            <td><strong>85 a 100</strong></td>
-            <td>🔴 <strong>NO COMPRAR · BURBUJA</strong></td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>0%</strong> ($0)</td>
-            <td><strong>100% en espera.</strong> <em>(Si ya tenías BTC, desriesgue fuerte de 15% a 25% por tramo).</em></td>
+            <td><strong>85 – 100</strong></td>
+            <td>No comprar · Burbuja</td>
+            <td>0% ($0)</td>
+            <td>0% ($0)</td>
+            <td>100% en espera (si ya tienes BTC: retirar 15%–25%).</td>
           </tr>
         </tbody>
       </table>
 
-      <div class="callout callout-green">
-        <span class="callout-title">¿Por qué en oferta bajo la MM200 divide 50% hoy y 50% en 4 semanas?</span>
-        Meter la mitad hoy te garantiza asegurar este precio de oferta si Bitcoin rebota mañana; guardar la otra mitad durante 4 semanas evita que te quedes sin efectivo si el invierno dura un mes más. <strong>Quedas cubierto en ambos escenarios.</strong>
+      <div class="note-block note-green">
+        Cuando el mercado está en zona de oferta (0–20) pero sigue en tendencia bajista bajo la MM200, desplegar 50 % hoy asegura el precio de descuento y reservar el otro 50 % durante 4 semanas protege liquidez si el piso tarda en formarse.
       </div>
-
-      <h3>Caso B (Pestaña Secundaria): "Quiero ahorrar una cuota fija de mi sueldo cada mes"</h3>
-      <p>
-        Si separas una cuota periódica de tus ingresos (ej. <code>$100</code> o <code>$200</code> mensuales), la pestaña <strong>"📅 Ahorro mensual"</strong> aplica multiplicadores: compras tu cuota normal (<code>1.0x</code>) en zona neutra (<code>35–55</code>), <strong>pausas compras (<code>0.0x</code>) y guardas ese efectivo</strong> cuando el mercado está caliente (<code>55–70</code>), y usas esa alcancía acumulada para comprar más fuerte (<code>1.5x</code> o <code>2.5x</code>) cuando regresan las grandes caídas (<code>0–35</code>).
-      </p>
     </section>
 
     <section>
-      <h2>4. Los 3 Frenos de Seguridad que Cuidan tu Dinero</h2>
-
-      <div class="callout callout-blue">
-        <span class="callout-title">1. Veto de Tendencia Semanal (2 Domingos) — El "Detector de Invierno"</span>
-        Revisa cómo cerraron los <strong>últimos 2 domingos</strong> frente al precio promedio de los últimos 200 días (<code>MM200</code>). Si ambos domingos cerraron por debajo (<code>ACTIVO · CAUTELA</code>), confirma que Bitcoin sigue débil de fondo: <strong>no te prohíbe comprar barato</strong>, pero modera tu compra inicial (ej. 50% hoy + 50% en 4 semanas) y prohíbe al sistema declarar "euforia alcista" ante cualquier rebote engañoso de pocos días. Se apaga apenas Bitcoin cierre un domingo por encima de esa línea.
-      </div>
-
+      <h2>4. Tres frenos estructurales</h2>
       <ul>
-        <li><strong>2. Freno por Desacuerdo entre Sensores (Recorte del 50 %):</strong> Si los 4 sensores se contradicen por más de <code>35 puntos</code> entre el más alto y el más bajo (<em>Divergencia alta</em>), el sistema reduce a la mitad la compra sugerida de hoy hasta que el panorama se aclare.</li>
-        <li><strong>3. Filtro Anti-Ruido (Margen de ±3 puntos):</strong> Evita falsas alarmas cuando el puntaje oscila apenas 1 o 2 puntos justo en el borde de una zona extrema.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>5. Bitácora Local Inalterable y Anexo de Fórmulas</h2>
-      <p>
-        Cada día que abres el Dashboard o pulsas <strong>"↻ Actualizar en vivo"</strong>, el programa agrega una fila nueva en <code>data/history_v1.csv</code> en tu PC sin borrar jamás registros pasados, construyendo tu propio historial auditable.
-      </p>
-      <ul>
-        <li><strong>Sensor 1 (Power Law OLS causal ≤ t):</strong> <code>log10(P) = a_t + b_t * log10(días_desde_2009_01_03)</code>; 7 bandas sobre desviación acumulada <code>σ ≤ t</code> (<code>-1.5σ, -0.8σ, -0.2σ, +0.4σ, +1.0σ, +1.6σ</code>).</li>
-        <li><strong>Sensor 2 (NUPL):</strong> <code>(MarketCap - RealizedCap) / MarketCap = 1 - (1 / MVRV)</code>. Si fallan todas las fuentes, repondera los otros 3 sensores a <code>35/65, 20/65, 10/65</code>.</li>
-        <li><strong>Sensor 3 (Momentum):</strong> <code>Precio / STH_Realized_Price</code> (con respaldo automático a <code>Precio / MM200</code> si el desfase supera 4 días).</li>
-        <li><strong>Sensor 4 (Espiral de Halving):</strong> <code>50 * (1 + cos(2π * (progreso - 0.28)))</code> donde <code>progreso = (bloque % 210000) / 210000</code>.</li>
-        <li><strong>Normalización sin sesgo de futuro (Sensores 1, 2 y 3):</strong> <code>(0.5 * Percentil_Histórico + 0.5 * Percentil_8_Años) * 100</code>.</li>
+        <li><strong>Veto semanal (2 domingos bajo MM200):</strong> detector de mercado bajista. Si los últimos dos cierres dominicales terminaron bajo la referencia de 200 días, modera el tamaño de entrada inmediata y bloquea cualquier clasificación de euforia alcista ante rebotes cortos.</li>
+        <li><strong>Recorte del 50 % por divergencia (&gt; 35 pts):</strong> si la distancia entre el sensor más alto y el más bajo supera 35 puntos, reduce la compra inmediata a la mitad por precaución.</li>
+        <li><strong>Histéresis de ±3 puntos:</strong> filtra oscilaciones menores en los bordes de zona para evitar señales contradictorias en días consecutivos.</li>
       </ul>
 
-      <div class="callout callout-red">
-        <span class="callout-title">Aviso Metodológico</span>
-        BTC Watcher v1.0 es una herramienta estadística local para apoyar decisiones disciplinadas y sin emociones con horizonte de varios años; no predice precios de corto plazo ni constituye asesoramiento financiero personalizado.
+      <div class="note-block note-red">
+        Aviso metodológico: BTC Watcher v1.0 es una herramienta cuantitativa local de apoyo estadístico con horizonte plurianual; no constituye asesoramiento financiero personalizado.
       </div>
     </section>
 
     <footer>
-      BTC Watcher v1.0 · 100 % Open Source (MIT) · <a href="https://github.com/ElCaneloVZLA/btc-watcher" style="color:#0284c7;text-decoration:none;font-weight:600;">github.com/ElCaneloVZLA/btc-watcher</a>
+      <span>BTC Watcher v1.0 · Open Source (MIT)</span>
+      <span><a href="https://github.com/ElCaneloVZLA/btc-watcher" style="color:#71717a;text-decoration:none;">github.com/ElCaneloVZLA/btc-watcher</a></span>
     </footer>
   </main>
 </body>

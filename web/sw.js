@@ -1,5 +1,5 @@
 /* BTC Watcher PWA Service Worker — Network-first for live daily data, cache-first for UI shell */
-const CACHE_NAME = "btc-watcher-shell-v1";
+const CACHE_NAME = "btc-watcher-shell-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const SHELL_ASSETS = [
   "./app.js",
   "./bluepaper.html",
   "./manifest.webmanifest",
+  "./fonts/neogrotesk-latin.woff2",
+  "./fonts/neogrotesk-latin-ext.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"
@@ -30,7 +32,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  // Always network-first for API or daily JSON/CSV data so risk readings stay fresh
   if (url.pathname.includes("/api/") || url.pathname.includes("/data/")) {
     event.respondWith(
       fetch(event.request)
@@ -46,7 +47,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for UI shell
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

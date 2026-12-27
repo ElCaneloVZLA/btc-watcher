@@ -1,4 +1,4 @@
 date_utc,model_version,price_usd,fair_value_usd,rainbow_band,nupl_raw,momentum_ref_usd,momentum_source,block_height,cycle_progress_pct,score_power_law,score_nupl,score_momentum,score_spiral,risk_score,dispersion,high_divergence,trend_veto,nupl_fallback,dca_phase,dca_multiplier,dca_amount_usd
 2026-12-25,v1.0,49490.56,148455.22,Liquidación extrema,-0.004737,68500.74,MM200,981554,67.4067,4.284,11.705,9.7239,10.6726,8.6082,7.421,False,True,False,Capitulación / Valor extremo,2.5,250
 2026-12-26,v1.0,49336.19,148517.06,Liquidación extrema,0.009011,68440.85,MM200,981689,67.471,4.2331,12.0315,9.6372,10.5482,8.6749,7.7983,False,True,False,Capitulación / Valor extremo,2.5,250
-2026-12-27,v1.0,49190.73,148574.38,Liquidación extrema,0.009011,68379.3,MM200,981765,67.5071,4.1568,12.0259,9.4389,10.4785,8.5996,7.8691,False,True,False,Capitulación / Valor extremo,2.5,250
+2026-12-27,v1.0,49346.93,148574.58,Liquidación extrema,0.009011,68380.08,MM200,981758,67.5038,4.2158,12.0259,9.6793,10.4849,8.6689,7.8102,False,True,False,Capitulación / Valor extremo,2.5,250

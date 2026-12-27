@@ -458,11 +458,14 @@ def create_request_handler(cache: DashboardStateCache, web_dir: Path = WEB_DIR) 
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Recurso no encontrado"})
                 return
 
-            content_type, _ = mimetypes.guess_type(str(target))
-            if not content_type:
-                content_type = "application/octet-stream"
-            if content_type.startswith("text/") or content_type in ("application/javascript", "application/json"):
-                content_type = f"{content_type}; charset=utf-8"
+            if target.suffix.lower() == ".woff2":
+                content_type = "font/woff2"
+            else:
+                content_type, _ = mimetypes.guess_type(str(target))
+                if not content_type:
+                    content_type = "application/octet-stream"
+                if content_type.startswith("text/") or content_type in ("application/javascript", "application/json"):
+                    content_type = f"{content_type}; charset=utf-8"
 
             raw = target.read_bytes()
             self._write_bytes(
