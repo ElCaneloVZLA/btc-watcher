@@ -6,8 +6,8 @@ Thanks for your interest in contributing! This entire project is **100% open-sou
 
 1. **Strict Anti-Retrofitting (Zero Look-Ahead Bias):** Every historical metric, regression, standard deviation, and percentile on date $t$ MUST use strictly causal data $\le t$. PRs that introduce full-sample fitting or future leakage will not be accepted.
 2. **Zero Mandatory Paid APIs:** The engine must remain fully runnable out of the box with free public data providers and multi-tier fallbacks (optional API tokens or local Bitcoin Core RPC must remain optional).
-3. **Python ↔ JavaScript Backtest Parity:** If you change risk bands, multipliers, divergence cuts, or weekly trend veto logic in `src/dca_plan.py` / `src/backtest.py`, mirror the exact rule in `web/app.js` so the live GitHub Pages backtester stays 1:1 consistent.
-4. **Add Unit Tests:** Every model, provider fallback, backtest, or static export change must include unit tests in `tests/` and pass `pytest -v`.
+3. **Python ↔ JavaScript Decision Parity:** If you change risk bands, capital deployment splits, multipliers, divergence cuts, or weekly trend veto logic in `src/dca_plan.py` / `src/backtest.py`, mirror the exact client-side recalculation in `web/app.js` so instant local updates and GitHub Pages stay 1:1 consistent.
+4. **Add Unit Tests:** Every model, provider fallback, cache/journal, backtest, or static export change must include unit tests in `tests/` and pass `pytest -v`.
 5. **Never Commit Private Data or Credentials:** Keep `.env`, API tokens, Telegram credentials, and `data/my_dca_purchases.json` (your personal DCA purchase log) out of commits (`.gitignore` already excludes them).
 
 ## Local Development Setup

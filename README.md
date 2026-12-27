@@ -5,7 +5,7 @@
 [![Tests](https://img.shields.io/badge/Tests-43%2F43_Passing-22c55e?style=for-the-badge)](#running-tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](./LICENSE)
 
-An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain Bitcoin risk monitor (`0–100`), interactive capital-deployment advisor, and self-funded DCA backtester. Auto-updates daily for **$0/month** on GitHub Pages — or runs **100% locally** on your machine with zero paid API keys.
+An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain Bitcoin risk monitor (`0–100`), synchronized DCA & capital-deployment advisor, and private local DCA purchase journal. Designed with minimalist subtraction aesthetics (**Satoshi** variable typography on matte obsidian), instant `< 0.2 s` local startup, and **$0/month** daily updates on GitHub Pages — with zero paid API keys required.
 
 <p align="center">
   <a href="https://elcanelovzla.github.io/btc-watcher/">
@@ -13,7 +13,7 @@ An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain 
   </a>
 </p>
 
-> **Try it live (no install, mobile PWA, updated daily via GitHub Actions):** **[elcanelovzla.github.io/btc-watcher](https://elcanelovzla.github.io/btc-watcher/)** · Also includes a printable **[Bluepaper (ES)](https://elcanelovzla.github.io/btc-watcher/bluepaper.html)**.
+> **Try it live (no install, mobile PWA, updated daily via GitHub Actions):** **[elcanelovzla.github.io/btc-watcher](https://elcanelovzla.github.io/btc-watcher/)** · Also includes a printable **[Bluepaper (ES / PDF)](https://elcanelovzla.github.io/btc-watcher/bluepaper.html)** and Markdown guide ([WHITEPAPER.md](./WHITEPAPER.md)).
 
 > **Educational Quantitative Tool (Not Financial Advice):** BTC Watcher is a deterministic statistical framework built to support disciplined, emotion-free long-term decisions. It does not predict short-term price movements and does not constitute personalized financial advice.
 
@@ -21,11 +21,11 @@ An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain 
 
 ## ✨ Why Anti-Retrofitting Matters
 
-Most crypto "rainbow charts" and risk indicators on social media fit a curve using **today's** full price history and then point backward saying *"look how perfectly it called the 2017 top!"* — that is classic **look-ahead bias (retrofitting)**.
+Most crypto risk gauges and rainbow charts on social media fit a curve using **today's** full price history and then point backward saying *"look how perfectly it called past tops!"* — that is classic **look-ahead bias (retrofitting)**.
 
 **BTC Watcher forbids look-ahead bias by design:**
 - Every single historical day $t$ is evaluated **exclusively** using observations $\le t$.
-- The Power Law OLS regression and $\sigma_{\le t}$ bands expand strictly day-by-day from Genesis (`2009-01-03`).
+- The Power Law OLS regression and $\sigma_{\le t}$ valuation zones expand strictly day-by-day from Genesis (`2009-01-03`).
 - Raw pillar metrics are normalized into `0–100` by blending **50% full expanding historical percentile** + **50% rolling 8-year percentile** (2 Halving cycles):
 
 $$\text{Score}_t = \big(0.50 \cdot P_{\text{exp}}(\le t) + 0.50 \cdot P_{8\text{Y}}(\le t)\big) \times 100$$
@@ -34,42 +34,37 @@ $$\text{Score}_t = \big(0.50 \cdot P_{\text{exp}}(\le t) + 0.50 \cdot P_{8\text{
 
 ## 🧠 Architecture: 4 Independent Causal Pillars (`0–100`)
 
-| Weight | Pillar | Signal & Automatic Fallback Chain |
+| Weight | Pillar (Plain-Language UI) | Underlying Signal & Automatic Fallback Chain |
 | :---: | :--- | :--- |
-| **35%** | **1. Structural Valuation (Power Law + 7 Rainbow Bands)** | Expanding log-log OLS $\log_{10}(P) = a_t + b_t \log_{10}(\text{days since Genesis})$ with cumulative residual bands (`-1.5σ` Fire Sale → `+1.6σ` Extreme Bubble). |
-| **35%** | **2. Network Unrealized Profit (NUPL)** | `BGeometrics` → derived $1 - 1/\text{MVRV}$ via `CoinMetrics Community` → automatic proportional reweighting (`54% / 31% / 15%`) if all feeds fail. |
-| **20%** | **3. Short/Mid Momentum** | `Price / STH Realized Price`, automatically falling back to **`Price / 200-Day Moving Average`** if on-chain STH data lags `> 4` days. |
-| **10%** | **4. Halving Cycle Spiral** | Deterministic 210,000-block clock ($50(1 + \cos(2\pi(p - 0.28)))$), peaking at `28%` post-halving and bottoming at `78%`. Uses local Bitcoin Core RPC or `mempool.space`. |
+| **35%** | **1. Long-Term Value** *(Power Law)* | Expanding log-log OLS $\log_{10}(P) = a_t + b_t \log_{10}(\text{days since Genesis})$ with 7 cumulative deviation zones (`-1.5σ` Deep Value → `+1.6σ` Extreme Bubble). |
+| **35%** | **2. Hodler Profit / Loss** *(NUPL)* | `BGeometrics` → derived $1 - 1/\text{MVRV}$ via `CoinMetrics Community` → automatic proportional reweighting (`54% / 31% / 15%`) if all feeds fail. |
+| **20%** | **3. Recent Price Trend** *(200D MA / STH)* | `Price / STH Realized Price`, automatically falling back to **`Price / 200-Day Moving Average`** if public on-chain STH data lags `> 4` days. |
+| **10%** | **4. Halving Cycle (4 Years)** | Deterministic 210,000-block clock ($50(1 + \cos(2\pi(p - 0.28)))$), peaking at `28%` post-halving and bottoming at `78%`. Uses local Bitcoin Core RPC or `mempool.space`. |
 
 ### 🛡️ 3 Built-In Safety Brakes
-1. **Weekly Trend Veto (`2 Sundays`):** Checks the last 2 UTC Sunday closes against `STH Realized Price / 200D MA`. If both closed below, structural caution activates — blocking false "bull euphoria" readings and moderating immediate lump-sum deployment.
-2. **High-Divergence 50% Cut:** If the spread between the highest and lowest pillar exceeds `35 pts`, suggested buy sizing is automatically cut by `50%`.
-3. **±3-Point Alert Hysteresis:** Prevents spam when risk oscillates near an extreme threshold (`< 20` or `≥ 70`).
+1. **Weekly Trend Veto (`2 Sundays`):** Checks the last 2 UTC Sunday closes against `STH Realized Price / 200D MA`. If both closed below, weekly trend is flagged **Bearish** — blocking false "bull euphoria" classifications and moderating immediate lump-sum deployment.
+2. **Score Certainty & High-Divergence 50% Cut:** Summarizes agreement across all 4 pillars (`High` / `Medium` / `Low`). If the max spread exceeds `35 pts`, suggested buy sizing is automatically cut by `50%`.
+3. **±3-Point Alert Hysteresis:** Prevents notification ping-pong when risk oscillates near an extreme threshold (`< 20` or `≥ 70`).
 
 ---
 
-## 🚀 Key Features in the Live Dashboard & PWA
+## 🚀 Key Features in the Dashboard & PWA
 
-1. **Two Real-World Decision Modes + Synchronized DCA Date (`0 ms` client-side recalculation):**
-   - **💡 "Capital Today" (Lump-Sum Deployment):** Never asks for money you don't have — gives a clear `YES / NO` verdict and splits your exact capital (`100%`) into **Buy Today** vs. **Weekly Reserve Tranches** anchored to your chosen DCA purchase date.
-   - **📅 "Monthly DCA":** Applies dynamic multipliers (`2.5x`, `1.5x`, `1.0x`, `0.0x`), pausing in hot zones (`≥ 55`) to build dry powder for crashes (`< 35`).
-2. **Private DCA Purchase Journal (100% Local / Browser-Only):**
-   - Log past or current BTC purchases (auto-fills historical spot price for any date since 2011), edit, drag-reorder, sort by date, and import/export CSV with live **Total Invested, BTC Stacked, Average Cost, and P&L**.
-   - Persisted privately on your PC in `data/my_dca_purchases.json` (gitignored — never uploaded) or strictly in your own browser's `localStorage` on GitHub Pages.
-3. **Instant Startup (`< 0.2 s`) + Parallel SWR Refresh:** Pre-loads `data/dashboard_snapshot.json` on launch so there are zero blank `--` screens, then refreshes all public market/on-chain feeds in parallel in the background.
-4. **Causal DCA Backtest Engine (`src/backtest.py`):**
-   - Strictly causal Python backtester comparing **BTC Watcher** vs. **Blind Fixed DCA** under the **exact same total monthly budget** (self-funded cash-reserve model — zero infinite-wallet cheating) in both **Accumulate Only** and **Full Cycle (+ Profit-Taking ≥ 70)** modes:
-
-   | Start Period (`$100/mo` equal budget) | Blind Fixed DCA (Value / Max DD) | BTC Watcher Accumulate (Value / Max DD) | BTC Watcher Full Cycle (Value / Max DD) |
-   | :--- | :---: | :---: | :---: |
-   | **2021 Peak (`2021-11` → `2026-12`)** | `$7,011` (`+13.1%` / `-60.2%` DD) | **`$8,526`** (`+37.5%` / `-50.7%` DD) | **`$9,680`** (`+56.1%` / **`-38.2%` DD**) |
-   | **2022 Bear (`2022-01` → `2026-12`)** | `$6,844` (`+14.1%` / `-60.0%` DD) | **`$7,995`** (`+33.2%` / `-49.3%` DD) | **`$9,032`** (`+50.5%` / **`-37.0%` DD**) |
-   | **2020 Pre-Halving (`2020-01` → `2026-12`)** | `$14,227` (`+69.4%` / `-70.1%` DD) | **`$14,504`** (`+72.7%` / `-54.5%` DD) | **`$15,453`** (`+84.0%` / **`-47.4%` DD**) |
-
-   *(Strictly causal out-of-sample simulation with zero look-ahead bias; early pre-2017 parabolic bull entries favor blind DCA on raw upside while BTC Watcher cuts peak-to-trough drawdown significantly.)*
-5. **1-Click X / Twitter Share Card (`1200×675 PNG`):** Generates an HD visual snapshot of today's 240° open dial, 4 indicator scores, spot vs. fair value, and verdict directly in the browser.
-6. **Bilingual `ES / EN` + Mobile PWA (`Satoshi` minimalist UI):** Full Spanish/English toggle, distraction-free dark interface, installable on iPhone/Android, and daily GitHub Actions auto-publishing to `docs/`.
-7. **Immutable Market Audit Log (`data/history_v1.csv`):** Append-only daily snapshot record exportable as CSV in one click, plus a collapsible **Advanced Technical Breakdown** drawer.
+1. **Minimalist Subtraction Interface (`Satoshi` Variable Font):**
+   - Matte obsidian (`#080809` / `#111113`), `1px` structural hairlines, 240° open-bottom circular gauge, surgical `#F7931A` Bitcoin accent, plain-language readings (full technical metrics tucked inside a highlighted collapsible drawer), and instant **`ES / EN`** toggle.
+2. **Two Synchronized Decision Modes + Shared DCA Purchase Date (`0 ms` client-side):**
+   - **DCA Purchase Date (`Fecha de compra DCA` + `Hoy`):** Pick when you execute DCA buys. When the date matches today, both **Capital Today (`Comprar hoy`)** and **Monthly DCA** highlight live coincidence and project exact calendar dates for every weekly reserve buy. When set to a future date, the panel counts down remaining days and shifts reserve dates cleanly.
+   - **Capital Today (`$X`):** Never asks for money you don't have — gives a clear `YES / NO` verdict and splits your exact capital (`100%`) between **Buy Today** and **Weekly Reserve Tranches**.
+   - **Monthly DCA:** Applies dynamic multipliers (`2.5x`, `1.5x`, `1.0x`, `0.0x`), pausing in hot zones (`≥ 55`) to build liquidity for deep-value zones (`< 35`).
+3. **Private Personal DCA Purchase Journal (`Mi bitácora de compras DCA`):**
+   - **Log Past or Today's Buys:** Selecting any historical date back to 2011 auto-fills Bitcoin's real historical price for that day (editable to your exact exchange fill), or click **`Use today's buy`** to prefill today's date, live price, and suggested amount in one click.
+   - **Edit, Reorder & Auto-Sort:** Edit or delete any entry, move rows up/down (`↑` / `↓` or drag-and-drop), or click **`Sort by date`** (or the `Date` header) to sort chronologically (`↓` / `↑`).
+   - **Live Portfolio Summary & CSV:** Computes **Total Invested**, **BTC Accumulated**, **Average Price**, and **Current Value + P&L %** against live spot, with **CSV Import / Export**.
+   - **100% Private Local Storage:** Persisted atomically on your machine in `data/my_dca_purchases.json` (explicitly git-ignored so personal amounts are never pushed to GitHub) with `localStorage` fallback on GitHub Pages.
+4. **Instant Startup (`< 0.2 s`) + Parallel Live Refresh (*Stale-While-Revalidate*):**
+   - Pre-loads the bundled local snapshot (`data/dashboard_snapshot.json`) in `~10 ms` so the dashboard renders immediately with zero `--` waiting, while fetching live data concurrently (`ThreadPoolExecutor`) in the background and updating seamlessly.
+5. **1-Click X Share Card (`1200×675 PNG`), Printable Bluepaper & Immutable Market Log:**
+   - Generates a high-DPI PNG share card directly in-browser, opens a clean printable **Bluepaper** (`PDF`), and keeps an append-only daily market record (`data/history_v1.csv`, exportable as CSV).
 
 ---
 
@@ -78,29 +73,32 @@ $$\text{Score}_t = \big(0.50 \cdot P_{\text{exp}}(\le t) + 0.50 \cdot P_{8\text{
 ```text
 btc-watcher/
 ├── src/
-│   ├── config.py              # Model constants, pillar weights, 6 risk bands & thresholds
-│   ├── providers.py           # Resilient multi-tier HTTP connectors & fallback chains
-│   ├── indicators.py          # Expanding Power Law OLS, NUPL alignment, MM200 & Halving Spiral
-│   ├── risk_engine.py         # Anti-retrofitting percentile engine, dispersion & weekly veto
-│   ├── dca_plan.py            # Lump-sum capital planner, dynamic DCA & ±3 pt alert hysteresis
-│   ├── backtest.py            # Self-funded causal DCA backtester (Watcher vs. Fixed DCA)
-│   ├── notifier.py            # Executive report formatter & redacted Telegram Bot sender
-│   ├── storage.py             # Append-only CSV history & atomic JSON state persistence
-│   ├── dashboard.py           # Local stdlib HTTP server + static GitHub Pages exporter
-│   └── main.py                # CLI entrypoint (--dry-run, --seed-check, --dashboard)
-├── web/                       # Source UI (HTML/CSS/JS, Bluepaper, PWA manifest, SW & icons)
-├── docs/                      # Auto-exported live static dashboard served by GitHub Pages
+│   ├── config.py                # Model constants, pillar weights, 6 risk bands, paths & thresholds
+│   ├── providers.py             # Parallel multi-tier HTTP connectors & fallback chains
+│   ├── indicators.py            # Expanding Power Law OLS, NUPL alignment, MM200 & Halving Spiral
+│   ├── risk_engine.py           # Anti-retrofitting percentile engine, dispersion & weekly veto
+│   ├── dca_plan.py              # Lump-sum capital planner, dynamic DCA & ±3 pt alert hysteresis
+│   ├── backtest.py              # Strictly causal equal-budget DCA backtest module (Python)
+│   ├── notifier.py              # Executive report formatter & redacted Telegram Bot sender
+│   ├── storage.py               # Append-only CSV history & atomic JSON state persistence
+│   ├── dashboard.py             # Local stdlib HTTP server (SWR cache, private DCA API, static export)
+│   └── main.py                  # CLI entrypoint (--dry-run, --seed-check, --dashboard)
+├── web/                         # Source UI (HTML/CSS/JS, Bluepaper, Satoshi font, PWA manifest & SW)
+├── docs/                        # Auto-exported live static dashboard served by GitHub Pages
+├── assets/                      # README preview screenshot
 ├── data/
-│   ├── btc_seed_2011_2017.csv # Public early BTC OHLCV seed (2010–2017) for reproducibility
-│   ├── dashboard_snapshot.json # Pre-seeded snapshot for instant (<0.1s) local startup + background SWR
-│   ├── history_v1.csv         # Daily append-only market audit log
-│   ├── state.json             # Alert hysteresis state
-│   └── my_dca_purchases.json  # Private user DCA journal (gitignored, local-only)
-├── tests/                     # 43 unit & integration tests (causality, fallbacks, SWR cache, journal, export)
+│   ├── btc_seed_2011_2017.csv   # Public early BTC OHLCV seed (2010–2017) for reproducibility
+│   ├── dashboard_snapshot.json  # Pre-seeded snapshot for instant (<0.2s) local startup + background SWR
+│   ├── history_v1.csv           # Daily append-only market audit log
+│   ├── state.json               # Alert hysteresis state
+│   └── my_dca_purchases.json    # (Local only, git-ignored) Your private personal DCA purchase journal
+├── tests/                       # 43 unit & integration tests (causality, fallbacks, SWR, journal, export)
 ├── .github/workflows/
-│   ├── ci.yml                 # Automated pytest CI (Python 3.11 & 3.12)
-│   └── btc_watcher.yml        # Daily 00:15 UTC pipeline + GitHub Pages refresh
-└── iniciar_btc_watcher.bat    # Optional 1-click Windows local launcher
+│   ├── ci.yml                   # Automated pytest CI (Python 3.11 & 3.12)
+│   └── btc_watcher.yml          # Daily 00:15 UTC pipeline + snapshot & GitHub Pages refresh
+├── WHITEPAPER.md                # Full Spanish Bluepaper / methodology guide in Markdown
+├── CONTRIBUTING.md              # Open-source contribution guidelines
+└── iniciar_btc_watcher.bat      # 1-click Windows local launcher
 ```
 
 ---
@@ -124,9 +122,11 @@ source .venv/bin/activate
 # 3. Install minimal dependencies
 pip install -r requirements.txt
 
-# 4. Launch the interactive local Dashboard (opens http://localhost:8789)
+# 4. Launch the interactive local Dashboard (opens http://localhost:8789 in < 0.2s)
 python -m src.dashboard
 ```
+
+*(On Windows, you can also double-click `iniciar_btc_watcher.bat` — it creates `.venv`, installs dependencies on first run, and launches `http://localhost:8789` automatically.)*
 
 ### Other Useful CLI Modes
 
@@ -159,10 +159,12 @@ pytest -v
 Verifies **43/43** unit and integration checks:
 - Expanding Power Law OLS exact parity against `numpy.polyfit` with strict **zero look-ahead** verification.
 - Anti-retrofitting 50/50 expanding + 8-year rolling percentile normalization.
-- All 7 Rainbow bands, 6 Risk bands, high-divergence 50% buy cut, and 2-Sunday trend veto.
+- All 7 valuation zones, 6 risk bands, high-divergence 50% buy cut, and 2-Sunday trend veto.
 - Multi-tier provider fallbacks (Bitcoin Core RPC → `mempool.space`, Binance → Kraken, BGeometrics → CoinMetrics MVRV → reweighted 3-pillar mode, STH staleness → `MM200`).
-- Equal-budget self-funded causal backtest behavior (accumulate & full-cycle profit-taking modes) and static GitHub Pages bundle generation.
-- Instant disk-snapshot SWR startup, private DCA journal roundtrip/sanitization, Telegram token redaction, and append-only CSV immutability.
+- Instant disk-snapshot startup (`< 0.1 s`) with background *Stale-While-Revalidate* refresh.
+- Private local DCA journal roundtrip, validation, custom manual order preservation, and chronological auto-sorting.
+- Equal-budget self-funded causal backtest module (`src/backtest.py`) and static GitHub Pages bundle generation.
+- Telegram token redaction and append-only CSV immutability.
 
 ---
 

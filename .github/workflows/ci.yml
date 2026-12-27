@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths-ignore:
       - "docs/data/**"
+      - "data/dashboard_snapshot.json"
       - "data/history_v1.csv"
       - "data/state.json"
   pull_request:
