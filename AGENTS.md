@@ -1,0 +1,19 @@
+# BTC Watcher (`btc-watcher-v1`)
+
+## Stack & Architecture
+- **Backend / Quant Engine:** Python 3.11+ (`.venv`), strictly causal (anti-retrofitting) risk engine (`0–100`) and DCA planner.
+- **Core modules (`src/`):** `risk_engine.py`, `indicators.py`, `dca_plan.py`, `providers.py`, `backtest.py`, `storage.py`, `dashboard.py`, `notifier.py`, `main.py`, `config.py`.
+- **Frontend (`web/`):** Vanilla HTML/CSS/JS PWA (`index.html`, `app.js`, `styles.css`, `bluepaper.html`, `sw.js`) exported to static GitHub Pages bundle in `docs/`.
+- **Automation (`.github/workflows/`):** `ci.yml` (pytest on Python 3.11 & 3.12) and `btc_watcher.yml` (daily 00:15 UTC snapshot + Pages publish).
+
+## Official Commands
+- **Run local dashboard:** `.\iniciar_btc_watcher.bat` or `.venv\Scripts\python.exe -m src.dashboard`
+- **Dry-run pipeline:** `.venv\Scripts\python.exe -m src.main --dry-run`
+- **Export static Pages bundle:** `.venv\Scripts\python.exe -m src.dashboard --export-static docs --dry-run`
+- **Run test suite:** `.venv\Scripts\python.exe -m pytest -v`
+
+## Verification & Local Rules
+- **No look-ahead bias:** never introduce full-sample curve fits or future-leaking normalization into `risk_engine.py` or `indicators.py`.
+- **Privacy:** `data/my_dca_purchases.json` and `.env` are private local data — NEVER commit or export them into `docs/`.
+- **Definition of Done:** before reporting any change as complete, run `.venv\Scripts\python.exe -m pytest -v` and, for UI edits in `web/`, verify the dashboard renders cleanly in the browser with zero console errors.
+- Keep `WHITEPAPER.md` and `web/bluepaper.html` synchronized when changing risk formulas or bands.
