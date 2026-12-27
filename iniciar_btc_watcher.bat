@@ -15,5 +15,5 @@ if not exist ".venv\Scripts\python.exe" (
     ".venv\Scripts\pip.exe" install -r requirements.txt
 )
 
-".venv\Scripts\python.exe" -m src.dashboard --port 8789 --no-preload
+".venv\Scripts\python.exe" -m src.dashboard --port 8789
 pause

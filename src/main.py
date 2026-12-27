@@ -19,6 +19,7 @@ from src.providers import (
     HttpClient,
     ProviderError,
     fetch_block_height,
+    fetch_market_inputs,
     fetch_onchain_metrics,
     fetch_unified_price_history,
 )
@@ -188,22 +189,16 @@ def run_pipeline(
     state_path: Path = STATE_JSON_PATH,
 ) -> int:
     """Orquesta una ejecución diaria completa de `btc-watcher-v1`."""
-    http = client or HttpClient()
-
     if seed_check:
+        http = client or HttpClient()
         return run_seed_check(http, dry_run=dry_run, seed_path=seed_path)
 
-    # 1. Capa 1: Precio diario unificado y altura de bloque
-    price_res = fetch_unified_price_history(
-        http,
+    # 1 & 2. Capa 1 (OHLCV + altura de bloque) y Capa 2 (on-chain + fallbacks) en paralelo
+    price_res, block_res, onchain_res = fetch_market_inputs(
+        client,
         seed_path=seed_path,
         persist_seed=not dry_run,
     )
-    latest_price_date = price_res.df["date"].max()
-    block_res = fetch_block_height(http)
-
-    # 2. Capa 2: Métricas on-chain con cadenas de fallback
-    onchain_res = fetch_onchain_metrics(latest_price_date, http)
 
     # 3. Motor cuantitativo sin retrofitting
     snapshot: RiskEvaluationSnapshot = evaluate_market_risk(
@@ -252,7 +247,7 @@ def run_pipeline(
         os.getenv("TELEGRAM_BOT_TOKEN", "").strip() and os.getenv("TELEGRAM_CHAT_ID", "").strip()
     )
     if alert.should_notify and has_telegram_creds:
-        send_telegram_message(report_text, client=http)
+        send_telegram_message(report_text, client=client or HttpClient())
     elif alert.should_notify:
         logger.info("Modo PC local: alerta activa (%s) mostrada en pantalla sin envío a Telegram.", alert.alert_header)
     else:

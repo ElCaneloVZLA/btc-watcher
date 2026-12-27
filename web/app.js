@@ -7,6 +7,8 @@
   const STORAGE_CAP_KEY = "btc_watcher_v1_capital_usd";
   const STORAGE_MODE_KEY = "btc_watcher_v1_advisor_mode";
   const STORAGE_LANG_KEY = "btc_watcher_v1_lang";
+  const STORAGE_DCA_DATE_KEY = "btc_watcher_v1_dca_date";
+  const STORAGE_JOURNAL_KEY = "btc_watcher_v1_user_dca_journal";
   const STORAGE_BT_BUDGET_KEY = "btc_watcher_v1_bt_budget";
 
   const DIAL_CX = 130;
@@ -27,33 +29,37 @@
       btnShareCard: "Tarjeta X",
       btnRefresh: "Actualizar",
       riskLabel: "Nivel de riesgo compuesto",
-      lblSpot: "Precio spot · USD",
-      lblFair: "Valor justo · OLS",
-      lblVeto: "Veto 2 domingos",
+      lblSpot: "Precio actual",
+      lblFair: "Precio justo histórico",
+      lblVeto: "Tendencia semanal",
       tabCapital: "Capital hoy",
       tabPeriodic: "Ahorro mensual",
+      lblDcaDate: "Fecha de compra DCA",
+      btnToday: "Hoy",
       lblCapInput: "Capital disponible hoy (USD)",
       btnEvaluate: "Evaluar",
       lblBuyNow: "Comprar hoy",
       lblReserve: "En reserva",
       lblDcaInput: "Cuota periódica base (USD)",
       btnCalculate: "Calcular",
-      lblSuggested: "Monto sugerido para este tramo",
-      sensorsTitle: "Sensores del modelo",
-      mBand: "Banda",
-      mDev: "Desviación",
-      mRes: "Residuo",
-      tNupl: "NUPL · Red on-chain",
-      mNupl: "NUPL neto",
-      mRead: "Lectura",
-      mSource: "Fuente",
-      mRef: "Referencia",
-      mDist: "Distancia",
-      mSeries: "Serie",
-      tSpiral: "Ciclo Halving",
-      mProg: "Progreso",
-      mEpoch: "Época",
-      mNext: "Restante",
+      lblSuggested: "Monto sugerido para esta compra",
+      sensorsTitle: "Por qué marca este nivel hoy (los 4 indicadores)",
+      tPowerLaw: "Valor de largo plazo",
+      mBand: "Zona actual",
+      mDev: "Precio justo hoy",
+      mRes: "Diferencia",
+      tNupl: "Ganancias de los hodlers",
+      mNupl: "Balance promedio",
+      mRead: "Sentimiento",
+      mSource: "Riesgo de ventas",
+      tMom: "Precio vs últimos meses",
+      mRef: "Promedio 200 días",
+      mDist: "Posición hoy",
+      mSeries: "Temperatura",
+      tSpiral: "Ciclo del Halving (4 años)",
+      mProg: "Etapa actual",
+      mEpoch: "Último recorte",
+      mNext: "Próximo recorte",
       chartsTitle: "Historial causal de valoración y riesgo",
       chartsSub: "Cálculo punto a punto sin sesgo de futuro",
       r1y: "1A",
@@ -62,12 +68,17 @@
       rAll: "Todo",
       scLin: "Lineal",
       legBtc: "Precio BTC",
-      legFair: "Valor justo OLS",
-      legRef: "Referencia 200d / STH",
-      legTop: "Banda superior (+1.6σ)",
-      legBot: "Banda inferior (-1.5σ)",
+      legFair: "Precio justo",
+      legRef: "Promedio 200d / STH",
+      rb1: "Liquidación",
+      rb2: "Acumulación",
+      rb3: "Zona de valor",
+      rb4: "Valor justo",
+      rb5: "Expansión",
+      rb6: "Sobrecompra",
+      rb7: "Burbuja",
       subChartLbl: "Score compuesto (0–100) · Umbrales 20 y 70",
-      chk4: "Ver 4 sensores",
+      chk4: "Ver los 4 indicadores",
       btTitle: "Simulador causal: BTC Watcher vs. DCA fijo",
       btSub: "Mismo presupuesto mensual acumulado · Modelo autofinanciado con reserva de efectivo y cero datos futuros",
       btHonest: "Anti-retrofitting · Presupuesto idéntico",
@@ -87,10 +98,36 @@
       btLegB: "Presupuesto acumulado",
       cycleTitle: "Ciclo de 210,000 bloques",
       cycleSub: "ciclo",
-      briefTitle: "Resumen técnico",
+      briefToggle: "Ver desglose técnico avanzado",
+      briefTitle: "Ficha técnica completa",
       btnCopy: "Copiar",
       copied: "Copiado",
-      logTitle: "Historial auditable · history_v1.csv",
+      logTitle: "Registro diario del mercado",
+      jTitle: "Mi bitácora de compras DCA",
+      jSub: "Registra compras pasadas o actualiza tu historial real · guardado solo en tu PC",
+      jSortDate: "Ordenar por fecha",
+      jFillToday: "Usar compra de hoy",
+      jImport: "Importar CSV",
+      jExport: "Exportar CSV",
+      jKpiInvested: "Total invertido",
+      jKpiBtc: "BTC acumulado",
+      jKpiAvg: "Precio promedio",
+      jKpiVal: "Valor actual",
+      jDate: "Fecha",
+      jUsd: "Invertido (USD)",
+      jPrice: "Precio BTC (USD)",
+      jNote: "Nota (opcional)",
+      jNoteCol: "Nota",
+      jActions: "Acciones",
+      jAddBtn: "Agregar compra",
+      jSaveBtn: "Guardar cambios",
+      jCancelBtn: "Cancelar",
+      jEditBtn: "Editar",
+      jDelBtn: "Eliminar",
+      jEmpty: "Aún no has registrado compras. Agrega tus compras pasadas o pulsa 'Usar compra de hoy' para comenzar tu bitácora.",
+      jSavedToast: "Compra guardada en tu bitácora DCA.",
+      jUpdatedToast: "Compra actualizada en tu bitácora DCA.",
+      jImportedToast: "Historial CSV importado correctamente.",
       cDate: "Fecha",
       cPrice: "Precio",
       cRisk: "Riesgo",
@@ -99,12 +136,13 @@
       fMit: "100% Open Source (MIT)",
       fDisc: "Herramienta cuantitativa educativa. No constituye asesoramiento financiero.",
       statusSync: "Sincronizando...",
+      statusBgSync: "Caché local · Actualizando en vivo...",
       statusNet: "Consultando red y mercado...",
       statusLive: "En vivo",
       statusDaily: "Actualizado diario",
       statusErr: "Sin conexión",
-      vetoOn: "Activo",
-      vetoOff: "Inactivo",
+      vetoOn: "Bajista",
+      vetoOff: "Alcista",
       buyNowNote: "Ejecución inmediata",
       noBuyNote: "Sin compra hoy",
       liqNote: "100% en liquidez",
@@ -156,33 +194,37 @@
       btnShareCard: "X Card",
       btnRefresh: "Refresh",
       riskLabel: "Composite risk score",
-      lblSpot: "Spot price · USD",
-      lblFair: "Fair value · OLS",
-      lblVeto: "2-Sunday veto",
+      lblSpot: "Current price",
+      lblFair: "Historic fair price",
+      lblVeto: "Weekly trend",
       tabCapital: "Capital today",
       tabPeriodic: "Monthly DCA",
+      lblDcaDate: "DCA purchase date",
+      btnToday: "Today",
       lblCapInput: "Available capital today (USD)",
       btnEvaluate: "Evaluate",
       lblBuyNow: "Buy today",
       lblReserve: "In reserve",
       lblDcaInput: "Base periodic budget (USD)",
       btnCalculate: "Calculate",
-      lblSuggested: "Suggested buy for this tranche",
-      sensorsTitle: "Model sensors",
-      mBand: "Band",
-      mDev: "Deviation",
-      mRes: "Residual",
-      tNupl: "NUPL · On-chain",
-      mNupl: "Raw NUPL",
-      mRead: "Reading",
-      mSource: "Source",
-      mRef: "Reference",
-      mDist: "Distance",
-      mSeries: "Series",
-      tSpiral: "Halving cycle",
-      mProg: "Progress",
-      mEpoch: "Epoch",
-      mNext: "Remaining",
+      lblSuggested: "Suggested amount for this buy",
+      sensorsTitle: "Why it marks this score today (the 4 indicators)",
+      tPowerLaw: "Long-term value",
+      mBand: "Current zone",
+      mDev: "Fair price today",
+      mRes: "Vs. fair price",
+      tNupl: "Hodler profit / loss",
+      mNupl: "Average balance",
+      mRead: "Sentiment",
+      mSource: "Sell pressure",
+      tMom: "Recent price trend",
+      mRef: "200-day average",
+      mDist: "Position today",
+      mSeries: "Recent pace",
+      tSpiral: "Halving cycle (4 years)",
+      mProg: "Halving stage",
+      mEpoch: "Last supply cut",
+      mNext: "Next supply cut",
       chartsTitle: "Causal valuation & risk history",
       chartsSub: "Point-in-time calculation with zero look-ahead bias",
       r1y: "1Y",
@@ -191,12 +233,17 @@
       rAll: "All",
       scLin: "Linear",
       legBtc: "BTC price",
-      legFair: "OLS fair value",
-      legRef: "200d / STH reference",
-      legTop: "Upper band (+1.6σ)",
-      legBot: "Lower band (-1.5σ)",
+      legFair: "Fair price",
+      legRef: "200d / STH avg",
+      rb1: "Fire sale",
+      rb2: "Accumulate",
+      rb3: "Value zone",
+      rb4: "Fair value",
+      rb5: "Expansion",
+      rb6: "Overbought",
+      rb7: "Bubble",
       subChartLbl: "Composite score (0–100) · Thresholds 20 and 70",
-      chk4: "Overlay 4 sensors",
+      chk4: "Overlay 4 indicators",
       btTitle: "Causal backtest: BTC Watcher vs. fixed DCA",
       btSub: "Identical monthly budget · Self-funded cash-reserve model with zero look-ahead bias",
       btHonest: "Anti-retrofitting · Equal budget",
@@ -216,10 +263,36 @@
       btLegB: "Cumulative budget",
       cycleTitle: "210,000-block Halving cycle",
       cycleSub: "cycle",
-      briefTitle: "Technical brief",
+      briefToggle: "View technical breakdown",
+      briefTitle: "Full technical brief",
       btnCopy: "Copy",
       copied: "Copied",
-      logTitle: "Auditable log · history_v1.csv",
+      logTitle: "Daily market log",
+      jTitle: "My DCA purchase journal",
+      jSub: "Log past purchases or update your real history · stored privately on your PC",
+      jSortDate: "Sort by date",
+      jFillToday: "Use today's buy",
+      jImport: "Import CSV",
+      jExport: "Export CSV",
+      jKpiInvested: "Total invested",
+      jKpiBtc: "BTC accumulated",
+      jKpiAvg: "Average price",
+      jKpiVal: "Current value",
+      jDate: "Date",
+      jUsd: "Invested (USD)",
+      jPrice: "BTC price (USD)",
+      jNote: "Note (optional)",
+      jNoteCol: "Note",
+      jActions: "Actions",
+      jAddBtn: "Add purchase",
+      jSaveBtn: "Save changes",
+      jCancelBtn: "Cancel",
+      jEditBtn: "Edit",
+      jDelBtn: "Delete",
+      jEmpty: "No purchases logged yet. Add past buys or click 'Use today's buy' to start tracking your DCA.",
+      jSavedToast: "Purchase saved to your DCA journal.",
+      jUpdatedToast: "Purchase updated in your DCA journal.",
+      jImportedToast: "CSV history imported successfully.",
       cDate: "Date",
       cPrice: "Price",
       cRisk: "Risk",
@@ -228,12 +301,13 @@
       fMit: "100% Open Source (MIT)",
       fDisc: "Educational quantitative tool. Not financial advice.",
       statusSync: "Syncing...",
+      statusBgSync: "Local cache · Refreshing live...",
       statusNet: "Fetching network & market...",
       statusLive: "Live",
       statusDaily: "Auto-updated daily",
       statusErr: "Offline",
-      vetoOn: "Active",
-      vetoOff: "Inactive",
+      vetoOn: "Bearish",
+      vetoOff: "Bullish",
       buyNowNote: "Immediate deployment",
       noBuyNote: "Hold cash today",
       liqNote: "100% in cash",
@@ -283,11 +357,88 @@
     },
   };
 
+  function todayLocalYmd() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseLocalYmd(ymd) {
+    if (!ymd || typeof ymd !== "string") return null;
+    const parts = ymd.split("-").map((n) => parseInt(n, 10));
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function formatYmd(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function addDaysLocal(ymd, days) {
+    const dt = parseLocalYmd(ymd) || new Date();
+    dt.setDate(dt.getDate() + days);
+    return formatYmd(dt);
+  }
+
+  function addMonthsLocal(ymd, months) {
+    const dt = parseLocalYmd(ymd) || new Date();
+    const origDay = dt.getDate();
+    dt.setDate(1);
+    dt.setMonth(dt.getMonth() + months);
+    const maxDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+    dt.setDate(Math.min(origDay, maxDay));
+    return formatYmd(dt);
+  }
+
+  function diffCalendarDays(targetYmd, baseYmd) {
+    const a = parseLocalYmd(targetYmd);
+    const b = parseLocalYmd(baseYmd);
+    if (!a || !b) return 0;
+    return Math.round((a.getTime() - b.getTime()) / 86400000);
+  }
+
+  function formatShortDate(ymd, lang) {
+    const dt = parseLocalYmd(ymd);
+    if (!dt) return ymd || "";
+    const monthsEs = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = dt.getDate();
+    const mon = (lang === "es" ? monthsEs : monthsEn)[dt.getMonth()];
+    return lang === "es" ? `${day} ${mon}` : `${mon} ${day}`;
+  }
+
+  function loadInitialDcaDate() {
+    const saved = localStorage.getItem(STORAGE_DCA_DATE_KEY);
+    if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+    return todayLocalYmd();
+  }
+
+  function loadLocalJournal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_JOURNAL_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   const state = {
     lang: detectInitialLang(),
     payload: null,
     isStaticMode: false,
     advisorMode: localStorage.getItem(STORAGE_MODE_KEY) === "periodic" ? "periodic" : "capital",
+    dcaDate: loadInitialDcaDate(),
+    journalEntries: loadLocalJournal(),
+    journalSortMode: "date-desc", // "date-desc" | "date-asc" | "manual"
+    editingJournalId: null,
+    journalLoadedFromServer: false,
     rangeDays: 2920,
     priceScale: "log",
     showSubscores: false,
@@ -297,6 +448,7 @@
     btBudget: parseFloat(localStorage.getItem(STORAGE_BT_BUDGET_KEY) || "100") || 100,
     btResult: null,
     btHoverIdx: null,
+    bgPollTimer: null,
   };
 
   const fmtUsd0 = new Intl.NumberFormat("en-US", {
@@ -340,6 +492,57 @@
     if (!cleaned) return "";
     const lower = cleaned.toLowerCase();
     return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }
+
+  function formatHumanDurationDays(days) {
+    const d = Math.max(0, Math.round(days));
+    if (d < 45) return `${d} días`;
+    const totalMonths = Math.round(d / 30.44);
+    if (totalMonths < 12) return `~${totalMonths} meses`;
+    const years = Math.floor(totalMonths / 12);
+    const remMonths = totalMonths % 12;
+    const yTxt = years === 1 ? "1 año" : `${years} años`;
+    if (remMonths === 0) return `~${yTxt}`;
+    return `~${yTxt} y ${remMonths}m`;
+  }
+
+  function humanRainbowZone(band) {
+    const map = {
+      "Liquidación extrema": "Muy barato (liquidación)",
+      "Acumulación fuerte": "Muy barato (descuento)",
+      "Zona de valor": "Barato (buen precio)",
+      "Valor justo": "Precio normal",
+      "Expansión alcista": "Subiendo fuerte",
+      "Sobrecompra": "Caro (sobrecompra)",
+      "Burbuja extrema": "Muy caro (burbuja)",
+    };
+    return map[band] || band;
+  }
+
+  function humanNuplMood(nuplPct) {
+    if (nuplPct === null) return "Sin datos";
+    if (nuplPct < 0) return "Capitulación (en pérdidas)";
+    if (nuplPct < 15) return "Sin euforia (calma)";
+    if (nuplPct < 45) return "Optimismo sano";
+    if (nuplPct < 68) return "Ganancias altas";
+    return "Euforia extrema";
+  }
+
+  function humanSellPressure(score) {
+    if (score === null) return "Desactivado";
+    if (score < 25) return "Muy bajo";
+    if (score < 60) return "Moderado";
+    if (score < 80) return "Alto";
+    return "Muy alto (peligro)";
+  }
+
+  function humanCycleStage(progressPct, daysSinceHalving) {
+    const yr = Math.min(4, Math.max(1, Math.floor((daysSinceHalving || 0) / 365.25) + 1));
+    if (progressPct < 15) return `Año ${yr}/4 · Arranque`;
+    if (progressPct < 42) return `Año ${yr}/4 · Alcista`;
+    if (progressPct < 62) return `Año ${yr}/4 · Enfriando`;
+    if (progressPct < 88) return `Año ${yr}/4 · Piso`;
+    return `Año ${yr}/4 · Pre-Halving`;
   }
 
   function meterColor(score) {
@@ -501,29 +704,81 @@
     return data;
   }
 
+  function stopBackgroundPoll() {
+    if (state.bgPollTimer !== null) {
+      clearTimeout(state.bgPollTimer);
+      state.bgPollTimer = null;
+    }
+  }
+
+  function scheduleBackgroundPoll(initialGen, attempt = 0) {
+    stopBackgroundPoll();
+    if (!isLocalhost() || attempt >= 25) return;
+
+    state.bgPollTimer = setTimeout(async () => {
+      state.bgPollTimer = null;
+      try {
+        const resp = await fetch("/api/status", { cache: "no-store" });
+        if (!resp.ok) return;
+        const st = await resp.json();
+        if (!st.refreshing) {
+          if (typeof st.generation === "number" && st.generation > initialGen) {
+            await loadDashboard({ forceRefresh: false, silentSwap: true });
+          } else {
+            el("statusDot").classList.remove("loading");
+            if (state.payload) {
+              el("statusText").textContent = `${t("statusLive")} · ${state.payload.date_utc} UTC`;
+            }
+          }
+          return;
+        }
+        scheduleBackgroundPoll(initialGen, attempt + 1);
+      } catch (_) {
+        el("statusDot").classList.remove("loading");
+      }
+    }, 700);
+  }
+
   async function loadDashboard(opts = {}) {
     const dot = el("statusDot");
     const statusText = el("statusText");
     const btnRefresh = el("btnRefresh");
     const errBanner = el("errorBanner");
+    const isSilent = Boolean(opts.silentSwap);
 
+    stopBackgroundPoll();
     dot.classList.add("loading");
-    btnRefresh.disabled = true;
-    statusText.textContent = opts.forceRefresh ? t("statusNet") : t("statusSync");
+    if (!isSilent) {
+      btnRefresh.disabled = true;
+      statusText.textContent = opts.forceRefresh ? t("statusNet") : t("statusSync");
+    }
     errBanner.classList.add("hidden");
 
+    let keepUpdatingDot = false;
     try {
       const data = await fetchDashboardPayload(opts);
       state.payload = data;
       renderAll(data);
-      const prefix = state.isStaticMode ? t("statusDaily") : t("statusLive");
-      statusText.textContent = `${prefix} · ${data.date_utc} UTC`;
+
+      const isBgRefreshing = Boolean(data.refreshing_in_background) && !state.isStaticMode;
+      if (isBgRefreshing) {
+        keepUpdatingDot = true;
+        statusText.textContent = t("statusBgSync");
+        scheduleBackgroundPoll(data.cache_generation || 0, 0);
+      } else {
+        const prefix = state.isStaticMode ? t("statusDaily") : t("statusLive");
+        statusText.textContent = `${prefix} · ${data.date_utc} UTC`;
+      }
     } catch (err) {
-      errBanner.textContent = `${t("statusErr")}: ${err.message}`;
-      errBanner.classList.remove("hidden");
-      statusText.textContent = t("statusErr");
+      if (!isSilent) {
+        errBanner.textContent = `${t("statusErr")}: ${err.message}`;
+        errBanner.classList.remove("hidden");
+        statusText.textContent = t("statusErr");
+      }
     } finally {
-      dot.classList.remove("loading");
+      if (!keepUpdatingDot) {
+        dot.classList.remove("loading");
+      }
       btnRefresh.disabled = false;
     }
   }
@@ -675,12 +930,15 @@
     el("phaseBanner").textContent = locPhase(summary.band_key, summary.phase);
     el("climateLabel").textContent = locClimate(summary.band_key, summary.trend_veto, summary.climate_label);
 
-    // Borderless 4-metric strip
+    // Borderless 4-metric strip (plain human language)
     el("btcPriceUsd").textContent = fmtUsd0.format(summary.price_usd);
     el("heroFairValue").textContent = fmtUsd0.format(pillars.power_law.fair_value_usd);
-    el("dispersionNum").textContent = summary.dispersion_int;
 
-    el("agreementBadge").textContent = locAgreement(summary.dispersion, summary.high_divergence);
+    let agreeWord = state.lang === "es" ? "Media" : "Medium";
+    if (summary.high_divergence) agreeWord = state.lang === "es" ? "Baja" : "Low";
+    else if (summary.dispersion <= 15) agreeWord = state.lang === "es" ? "Alta" : "High";
+    el("dispersionNum").textContent = agreeWord;
+    el("agreementBadge").textContent = state.lang === "es" ? "Certeza del puntaje" : "Score certainty";
     el("agreementDot").style.background = summary.high_divergence ? "#ef4444" : "#22c55e";
 
     el("vetoShortState").textContent = summary.trend_veto ? t("vetoOn") : t("vetoOff");
@@ -702,42 +960,172 @@
 
     syncAdvisorTabsUI();
 
+    // Sincronización de fecha de compra DCA entre Capital hoy (Comprar hoy) y Ahorro mensual
+    const todayYmd = todayLocalYmd();
+    const dcaYmd = state.dcaDate || todayYmd;
+    const deltaDays = diffCalendarDays(dcaYmd, todayYmd);
+    const isDcaToday = deltaDays === 0;
+    const shortDcaDate = formatShortDate(dcaYmd, state.lang);
+    const dcaInputNode = el("dcaDateInput");
+    if (dcaInputNode && document.activeElement !== dcaInputNode) {
+      dcaInputNode.value = dcaYmd;
+    }
+
+    const dcaStatusDot = el("dcaDateStatusDot");
+    const dcaStatusText = el("dcaDateStatusText");
+    if (dcaStatusDot && dcaStatusText) {
+      if (isDcaToday) {
+        dcaStatusDot.style.background = "#22c55e";
+        dcaStatusText.textContent =
+          state.lang === "es" ? `Coincide con hoy (${shortDcaDate})` : `Matches today (${shortDcaDate})`;
+      } else if (deltaDays > 0) {
+        dcaStatusDot.style.background = "#f7931a";
+        dcaStatusText.textContent =
+          state.lang === "es"
+            ? deltaDays === 1 ? "Mañana" : `En ${deltaDays} días (${shortDcaDate})`
+            : deltaDays === 1 ? "Tomorrow" : `In ${deltaDays} days (${shortDcaDate})`;
+      } else {
+        const ago = Math.abs(deltaDays);
+        dcaStatusDot.style.background = "#ef4444";
+        dcaStatusText.textContent =
+          state.lang === "es"
+            ? ago === 1 ? "Venció ayer" : `Venció hace ${ago} días`
+            : ago === 1 ? "1 day overdue" : `${ago} days overdue`;
+      }
+    }
+
     const cap = data.capital_plan;
     if (cap) {
-      el("capitalAvailableInput").value = cap.available_usd;
+      if (document.activeElement !== el("capitalAvailableInput")) {
+        el("capitalAvailableInput").value = cap.available_usd;
+      }
       el("capVerdictBanner").textContent = locVerdict(summary.band_key, cap.verdict_badge);
       el("capVerdictDot").style.background = cap.should_buy ? "#22c55e" : "#ef4444";
 
       el("capSplitBarBuy").style.width = `${cap.buy_now_pct}%`;
       el("capSplitBarBuy").style.background = cap.should_buy ? "#22c55e" : "#ef4444";
 
+      const buyLabelNode = el("capBuyLabel");
+      if (buyLabelNode) {
+        if (isDcaToday) {
+          buyLabelNode.textContent = t("lblBuyNow");
+        } else if (deltaDays > 0) {
+          buyLabelNode.textContent =
+            state.lang === "es" ? `Comprar el ${shortDcaDate}` : `Buy on ${shortDcaDate}`;
+        } else {
+          buyLabelNode.textContent = t("lblBuyNow");
+        }
+      }
+
       el("capBuyPct").textContent = `${cap.buy_now_pct}%`;
       el("capReservePct").textContent = `${cap.reserve_pct}%`;
       el("capBuyUsd").textContent = fmtUsd2.format(cap.buy_now_usd);
       el("capBuyUsd").style.color = cap.buy_now_usd > 0 ? "#fafafa" : "#71717a";
       el("capReserveUsd").textContent = fmtUsd2.format(cap.reserve_usd);
-      el("capBuySub").textContent = cap.should_buy ? t("buyNowNote") : t("noBuyNote");
-      el("capWeeklyPlan").textContent =
-        cap.should_buy && cap.tranche_weeks > 0 && cap.reserve_usd > 0
+
+      const capBuySubNode = el("capBuySub");
+      capBuySubNode.classList.remove("alloc-note-match", "alloc-note-wait");
+      if (!cap.should_buy) {
+        capBuySubNode.textContent = isDcaToday
           ? state.lang === "es"
-            ? `${cap.tranche_weeks} tramos de ${fmtUsd2.format(cap.weekly_tranche_usd)}/sem`
-            : `${cap.tranche_weeks} tranches of ${fmtUsd2.format(cap.weekly_tranche_usd)}/wk`
-          : t("liqNote");
+            ? "Fecha DCA hoy · Mejor esperar"
+            : "DCA date is today · Wait"
+          : t("noBuyNote");
+      } else if (isDcaToday) {
+        capBuySubNode.classList.add("alloc-note-match");
+        capBuySubNode.textContent =
+          state.lang === "es" ? `Coincide con tu DCA (${shortDcaDate})` : `Matches your DCA (${shortDcaDate})`;
+      } else if (deltaDays > 0) {
+        capBuySubNode.classList.add("alloc-note-wait");
+        capBuySubNode.textContent =
+          state.lang === "es"
+            ? `En ${deltaDays} ${deltaDays === 1 ? "día" : "días"} · No coincide con hoy`
+            : `In ${deltaDays} ${deltaDays === 1 ? "day" : "days"} · Not today`;
+      } else {
+        capBuySubNode.classList.add("alloc-note-wait");
+        capBuySubNode.textContent =
+          state.lang === "es"
+            ? `Fecha DCA pasada (${shortDcaDate}) · Pulsa Hoy`
+            : `Past DCA date (${shortDcaDate}) · Click Today`;
+      }
+
+      if (cap.should_buy && cap.tranche_weeks > 0 && cap.reserve_usd > 0) {
+        const anchorYmd = deltaDays >= 0 ? dcaYmd : todayYmd;
+        const nextDates = [];
+        for (let w = 1; w <= Math.min(cap.tranche_weeks, 4); w++) {
+          nextDates.push(formatShortDate(addDaysLocal(anchorYmd, w * 7), state.lang));
+        }
+        const datesPreview = nextDates.join(" · ");
+        el("capWeeklyPlan").textContent =
+          state.lang === "es"
+            ? `${cap.tranche_weeks} compras de ${fmtUsd2.format(cap.weekly_tranche_usd)}/sem (${datesPreview})`
+            : `${cap.tranche_weeks} buys of ${fmtUsd2.format(cap.weekly_tranche_usd)}/wk (${datesPreview})`;
+      } else {
+        el("capWeeklyPlan").textContent = t("liqNote");
+      }
       const { guidance, holder } = locGuidance(cap, summary.band_key, summary.trend_veto);
       el("capGuidanceText").textContent = guidance;
       el("capHolderNote").textContent = holder;
     }
 
     // Periodic DCA mode
-    el("dcaBaseInput").value = dca.base_usd;
+    if (document.activeElement !== el("dcaBaseInput")) {
+      el("dcaBaseInput").value = dca.base_usd;
+    }
     if (state.advisorMode === "capital" && cap) {
       el("dcaMultBadge").textContent =
         state.lang === "es"
-          ? cap.should_buy ? `${cap.buy_now_pct}% hoy` : "0% hoy"
-          : cap.should_buy ? `${cap.buy_now_pct}% today` : "0% today";
+          ? !cap.should_buy
+            ? "0% hoy"
+            : isDcaToday
+            ? `${cap.buy_now_pct}% hoy · DCA hoy`
+            : `${cap.buy_now_pct}% · ${shortDcaDate}`
+          : !cap.should_buy
+          ? "0% today"
+          : isDcaToday
+          ? `${cap.buy_now_pct}% today · DCA today`
+          : `${cap.buy_now_pct}% · ${shortDcaDate}`;
     } else {
-      el("dcaMultBadge").textContent = `${dca.effective_multiplier}x`;
+      el("dcaMultBadge").textContent = isDcaToday
+        ? state.lang === "es"
+          ? `${dca.effective_multiplier}x · Hoy`
+          : `${dca.effective_multiplier}x · Today`
+        : `${dca.effective_multiplier}x · ${shortDcaDate}`;
     }
+
+    const periodicDot = el("periodicDateDot");
+    const periodicVerdict = el("periodicDateVerdict");
+    const nextMonthlyDate = formatShortDate(addMonthsLocal(dcaYmd, 1), state.lang);
+    if (periodicDot && periodicVerdict) {
+      if (isDcaToday) {
+        if (dca.effective_multiplier > 0) {
+          periodicDot.style.background = "#22c55e";
+          periodicVerdict.textContent =
+            state.lang === "es"
+              ? `Hoy toca compra DCA (${shortDcaDate})`
+              : `DCA buy day is today (${shortDcaDate})`;
+        } else {
+          periodicDot.style.background = "#ef4444";
+          periodicVerdict.textContent =
+            state.lang === "es"
+              ? `Hoy toca fecha DCA (${shortDcaDate}), pero toca pausar`
+              : `DCA date is today (${shortDcaDate}), pause buys`;
+        }
+      } else if (deltaDays > 0) {
+        periodicDot.style.background = "#f7931a";
+        periodicVerdict.textContent =
+          state.lang === "es"
+            ? `Próxima compra DCA: ${shortDcaDate} (en ${deltaDays} ${deltaDays === 1 ? "día" : "días"})`
+            : `Next DCA buy: ${shortDcaDate} (in ${deltaDays} ${deltaDays === 1 ? "day" : "days"})`;
+      } else {
+        periodicDot.style.background = "#ef4444";
+        periodicVerdict.textContent =
+          state.lang === "es"
+            ? `Compra DCA vencida (${shortDcaDate}) — pulsa "Hoy" si compras hoy`
+            : `Overdue DCA buy (${shortDcaDate}) — click "Today" to execute`;
+      }
+    }
+
     el("dcaAmountUsd").textContent = fmtUsd2.format(dca.amount_usd);
     el("dcaActionText").textContent = locDcaAction(
       summary.band_key,
@@ -745,6 +1133,20 @@
       dca.divergence_cut_applied,
       dca.action_text
     );
+    const nextNoteNode = el("dcaNextDateNote");
+    if (nextNoteNode) {
+      nextNoteNode.textContent = isDcaToday
+        ? state.lang === "es"
+          ? `Siguiente ciclo mensual estimado: ${nextMonthlyDate}`
+          : `Next estimated monthly cycle: ${nextMonthlyDate}`
+        : deltaDays > 0
+        ? state.lang === "es"
+          ? `Hoy no toca compra programada · Monto estimado para el ${shortDcaDate}`
+          : `No scheduled buy today · Estimated amount for ${shortDcaDate}`
+        : state.lang === "es"
+        ? `Siguiente ciclo sugerido si compras hoy: ${formatShortDate(addMonthsLocal(todayYmd, 1), state.lang)}`
+        : `Next cycle if bought today: ${formatShortDate(addMonthsLocal(todayYmd, 1), state.lang)}`;
+    }
 
     const notesHtml = [];
     if (dca.divergence_cut_applied) {
@@ -766,58 +1168,115 @@
     // History coverage
     el("historyCoverageHint").textContent =
       state.lang === "es"
-        ? `${data.history_start_date} a ${data.date_utc} · ${fmtInt.format(data.total_history_days)} días · ${sources.price_source}`
-        : `${data.history_start_date} to ${data.date_utc} · ${fmtInt.format(data.total_history_days)} days · ${sources.price_source}`;
+        ? `Datos desde ${data.history_start_date.slice(0, 4)} · ${fmtInt.format(data.total_history_days)} días analizados`
+        : `Data since ${data.history_start_date.slice(0, 4)} · ${fmtInt.format(data.total_history_days)} days analyzed`;
 
-    // 4 Sensors grid
+    // 4 Sensors grid (plain everyday language)
+    const isEs = state.lang === "es";
     const pl = pillars.power_law;
-    el("wPowerLaw").textContent = `${pl.weight_pct}%`;
+    el("wPowerLaw").textContent = isEs ? `Peso ${Math.round(pl.weight_pct)}%` : `Weight ${Math.round(pl.weight_pct)}%`;
     el("sPowerLaw").textContent = pl.score_int;
     el("dotPowerLaw").style.background = meterColor(pl.score);
     el("barPowerLaw").style.width = `${pl.score}%`;
     el("barPowerLaw").style.background = meterColor(pl.score);
-    el("pRainbowBand").textContent = locRainbow(pl.rainbow_band);
-    el("pDistFair").textContent = `${pl.dist_fair_pct >= 0 ? "+" : ""}${pl.dist_fair_pct.toFixed(1)}%`;
-    el("pZSigma").textContent = `${pl.z_sigma >= 0 ? "+" : ""}${pl.z_sigma.toFixed(2)}σ`;
+    el("pRainbowBand").textContent = isEs ? humanRainbowZone(pl.rainbow_band) : locRainbow(pl.rainbow_band);
+    el("pZSigma").textContent = fmtUsd0.format(pl.fair_value_usd);
+    const absFair = Math.abs(pl.dist_fair_pct).toFixed(0);
+    el("pDistFair").textContent =
+      pl.dist_fair_pct < -0.5
+        ? isEs ? `${absFair}% más barato` : `${absFair}% cheaper`
+        : pl.dist_fair_pct > 0.5
+        ? isEs ? `${absFair}% más caro` : `${absFair}% pricier`
+        : isEs ? "En su precio justo" : "At fair price";
 
     const nu = pillars.nupl;
-    el("wNupl").textContent = nu.active ? `${nu.weight_pct}%` : "Fallback";
+    el("wNupl").textContent = nu.active
+      ? isEs ? `Peso ${Math.round(nu.weight_pct)}%` : `Weight ${Math.round(nu.weight_pct)}%`
+      : isEs ? "En pausa" : "Paused";
     el("sNupl").textContent = nu.active && nu.score_int !== null ? nu.score_int : "N/A";
     const nuCol = nu.active && nu.score !== null ? meterColor(nu.score) : "#52525b";
     el("dotNupl").style.background = nuCol;
     el("barNupl").style.width = `${nu.active && nu.score !== null ? nu.score : 0}%`;
     el("barNupl").style.background = nuCol;
-    el("pNuplPct").textContent = nu.nupl_pct !== null ? `${nu.nupl_pct.toFixed(1)}%` : "N/A";
-    el("pNuplZone").textContent = locNuplZone(nu.reading);
-    el("pNuplSource").textContent = nu.source.replace("_mvrv_derived", "");
+    if (nu.nupl_pct === null) {
+      el("pNuplPct").textContent = isEs ? "Sin datos hoy" : "No data";
+    } else if (Math.abs(nu.nupl_pct) < 3) {
+      el("pNuplPct").textContent = isEs
+        ? `Casi en cero (${nu.nupl_pct >= 0 ? "+" : ""}${nu.nupl_pct.toFixed(1)}%)`
+        : `Near zero (${nu.nupl_pct >= 0 ? "+" : ""}${nu.nupl_pct.toFixed(1)}%)`;
+    } else if (nu.nupl_pct < 0) {
+      el("pNuplPct").textContent = isEs ? `En pérdidas (${nu.nupl_pct.toFixed(1)}%)` : `At a loss (${nu.nupl_pct.toFixed(1)}%)`;
+    } else {
+      el("pNuplPct").textContent = isEs ? `Ganando (+${nu.nupl_pct.toFixed(0)}%)` : `In profit (+${nu.nupl_pct.toFixed(0)}%)`;
+    }
+    el("pNuplZone").textContent = isEs
+      ? humanNuplMood(nu.nupl_pct)
+      : nu.nupl_pct === null ? "No data" : nu.nupl_pct < 0 ? "Fear (net loss)" : nu.nupl_pct < 15 ? "Calm (no euphoria)" : nu.nupl_pct < 45 ? "Healthy optimism" : nu.nupl_pct < 68 ? "Large profits" : "High euphoria";
+    el("pNuplSource").textContent = isEs
+      ? humanSellPressure(nu.score)
+      : nu.score === null ? "Disabled" : nu.score < 25 ? "Very low" : nu.score < 60 ? "Moderate" : nu.score < 80 ? "High" : "Very high";
 
     const mo = pillars.momentum;
-    el("wMomentum").textContent = `${mo.weight_pct}%`;
+    el("wMomentum").textContent = isEs ? `Peso ${Math.round(mo.weight_pct)}%` : `Weight ${Math.round(mo.weight_pct)}%`;
     el("sMomentum").textContent = mo.score_int;
     el("dotMomentum").style.background = meterColor(mo.score);
     el("barMomentum").style.width = `${mo.score}%`;
     el("barMomentum").style.background = meterColor(mo.score);
     el("pMomSourceChip").textContent = mo.source;
+    const momLblNode = el("pMomRefLabel");
+    if (momLblNode) {
+      momLblNode.textContent = mo.source === "MM200"
+        ? isEs ? "Promedio 200 días" : "200-day average"
+        : isEs ? "Costo últimos 5 meses" : "5-month cost basis";
+    }
     el("pMomRefUsd").textContent = fmtUsd0.format(mo.ref_usd);
-    el("pMomDistPct").textContent = `${mo.dist_pct >= 0 ? "+" : ""}${mo.dist_pct.toFixed(1)}%`;
+    const absMom = Math.abs(mo.dist_pct).toFixed(0);
+    el("pMomDistPct").textContent =
+      mo.dist_pct < -0.5
+        ? isEs ? `${absMom}% por debajo` : `${absMom}% below avg`
+        : mo.dist_pct > 0.5
+        ? isEs ? `${absMom}% por encima` : `${absMom}% above avg`
+        : isEs ? "Igual al promedio" : "At average";
     el("pMomSourceFull").textContent =
-      mo.source === "MM200"
-        ? state.lang === "es" ? "MM200 diaria" : "200D MA"
-        : "STH Realized";
+      mo.score < 30
+        ? isEs ? "Mercado frío" : "Cool market"
+        : mo.score < 68
+        ? isEs ? "Ritmo normal" : "Normal pace"
+        : isEs ? "Recalentado" : "Overheated";
 
     const sp = pillars.spiral;
-    el("wSpiral").textContent = `${sp.weight_pct}%`;
+    el("wSpiral").textContent = isEs ? `Peso ${Math.round(sp.weight_pct)}%` : `Weight ${Math.round(sp.weight_pct)}%`;
     el("sSpiral").textContent = sp.score_int;
     el("dotSpiral").style.background = meterColor(sp.score);
     el("barSpiral").style.width = `${sp.score}%`;
     el("barSpiral").style.background = meterColor(sp.score);
     el("heroBlockHeight").textContent = `#${fmtInt.format(sp.block_height)}`;
-    el("pCyclePctChip").textContent = `${sp.cycle_progress_pct.toFixed(1)}%`;
-    el("pEpochDays").textContent = `#${sp.halving_epoch} · ${fmtInt.format(sp.approx_days_since_halving)}d`;
-    el("pNextHalvingDays").textContent = `~${fmtInt.format(sp.approx_days_to_next_halving)}d`;
+    const pctRound = sp.cycle_progress_pct.toFixed(0);
+    const yrNum = Math.min(4, Math.max(1, Math.floor((sp.approx_days_since_halving || 0) / 365.25) + 1));
+    if (isEs) {
+      const stg = humanCycleStage(sp.cycle_progress_pct, sp.approx_days_since_halving);
+      el("pCyclePctChip").textContent = `${stg} (${pctRound}%)`;
+      el("pEpochDays").textContent = `Hace ${formatHumanDurationDays(sp.approx_days_since_halving)}`;
+      el("pNextHalvingDays").textContent = `En ${formatHumanDurationDays(sp.approx_days_to_next_halving)}`;
+    } else {
+      const stgEn = sp.cycle_progress_pct < 15 ? "Early phase" : sp.cycle_progress_pct < 42 ? "Bull expansion" : sp.cycle_progress_pct < 62 ? "Cooldown" : sp.cycle_progress_pct < 88 ? "Bear trough" : "Pre-Halving";
+      el("pCyclePctChip").textContent = `Yr ${yrNum}/4 · ${stgEn} (${pctRound}%)`;
+      const mAgo = Math.round(sp.approx_days_since_halving / 30.44);
+      const mRem = Math.round(sp.approx_days_to_next_halving / 30.44);
+      el("pEpochDays").textContent = mAgo >= 12 ? `~${Math.floor(mAgo / 12)}y ${mAgo % 12}m ago` : `~${mAgo}m ago`;
+      el("pNextHalvingDays").textContent = mRem >= 12 ? `In ~${Math.floor(mRem / 12)}y ${mRem % 12}m` : `In ~${mRem}m`;
+    }
 
     renderMasterBandsTable(data);
     renderSpiralClock(sp);
+    const jPriceInit = el("journalPriceInput");
+    const jDateInit = el("journalDateInput");
+    if (jPriceInit && !jPriceInit.value && document.activeElement !== jPriceInit && !state.editingJournalId) {
+      const refPrice = lookupHistoricalBtcPrice(jDateInit ? jDateInit.value : todayYmd);
+      if (refPrice) jPriceInit.value = String(Math.round(refPrice));
+    }
+    renderDcaJournal();
+    updateJournalBtcPreview();
 
     el("textReportPre").textContent = buildBriefText(data);
 
@@ -827,19 +1286,14 @@
       .map((r) => {
         const p = r.price_usd ? fmtUsd0.format(parseFloat(r.price_usd)) : "--";
         const sc = r.risk_score ? Math.round(parseFloat(r.risk_score)) : "--";
-        const amt = r.dca_amount_usd ? fmtUsd2.format(parseFloat(r.dca_amount_usd)) : "--";
         return `<tr>
           <td>${r.date_utc || "--"}</td>
           <td>${p}</td>
           <td>${sc} / 100</td>
           <td>${cleanText(r.dca_phase) || "--"}</td>
-          <td>${amt}</td>
         </tr>`;
       })
       .join("");
-
-    drawCharts();
-    runAndRenderBacktest();
   }
 
   function syncAdvisorTabsUI() {
@@ -859,44 +1313,29 @@
 
     if (state.advisorMode === "capital" && cap) {
       titleNode.textContent =
-        state.lang === "es"
-          ? `Asignación por zona para ${fmtUsd0.format(cap.available_usd)}`
-          : `Zone allocation for ${fmtUsd0.format(cap.available_usd)}`;
+        state.lang === "es" ? "Zonas de riesgo y decisión" : "Risk zones & decisions";
       thead.innerHTML =
         state.lang === "es"
-          ? `<tr><th>Riesgo</th><th>Fase</th><th>Decisión</th><th>Comprar hoy</th><th>Reserva</th></tr>`
-          : `<tr><th>Risk</th><th>Phase</th><th>Decision</th><th>Buy today</th><th>Reserve</th></tr>`;
+          ? `<tr><th>Riesgo</th><th>Fase</th><th>Decisión</th></tr>`
+          : `<tr><th>Risk</th><th>Phase</th><th>Decision</th></tr>`;
       tbody.innerHTML = dca.bands_table
         .map((b) => {
           const cls = b.is_active ? 'class="active-band-row"' : "";
-          const buyCell = b.cap_buy_pct > 0 ? `${fmtUsd2.format(b.cap_buy_usd)} (${b.cap_buy_pct}%)` : `$0 (0%)`;
-          const resCell =
-            b.cap_buy_pct > 0 && b.cap_weeks > 0
-              ? state.lang === "es"
-                ? `${fmtUsd2.format(b.cap_reserve_usd)} (${b.cap_weeks} sem)`
-                : `${fmtUsd2.format(b.cap_reserve_usd)} (${b.cap_weeks} wks)`
-              : state.lang === "es"
-              ? `${fmtUsd2.format(b.cap_reserve_usd)} (esperar)`
-              : `${fmtUsd2.format(b.cap_reserve_usd)} (wait)`;
           const shortDec = locVerdict(b.key, b.cap_verdict).split("—")[0].trim();
           return `<tr ${cls}>
             <td>${b.range_label}</td>
             <td>${locPhase(b.key, b.phase)}</td>
             <td>${shortDec}</td>
-            <td>${buyCell}</td>
-            <td>${resCell}</td>
           </tr>`;
         })
         .join("");
     } else {
       titleNode.textContent =
-        state.lang === "es"
-          ? `Ahorro periódico (base ${fmtUsd0.format(dca.base_usd)})`
-          : `Periodic DCA (base ${fmtUsd0.format(dca.base_usd)})`;
+        state.lang === "es" ? "Zonas de riesgo (Ahorro mensual)" : "Risk zones (Monthly DCA)";
       thead.innerHTML =
         state.lang === "es"
-          ? `<tr><th>Riesgo</th><th>Fase</th><th>Mult.</th><th>Tramo</th><th>Regla</th></tr>`
-          : `<tr><th>Risk</th><th>Phase</th><th>Mult.</th><th>Tranche</th><th>Rule</th></tr>`;
+          ? `<tr><th>Riesgo</th><th>Fase</th><th>Mult.</th><th>Regla</th></tr>`
+          : `<tr><th>Risk</th><th>Phase</th><th>Mult.</th><th>Rule</th></tr>`;
       tbody.innerHTML = dca.bands_table
         .map((b) => {
           const cls = b.is_active ? 'class="active-band-row"' : "";
@@ -904,7 +1343,6 @@
             <td>${b.range_label}</td>
             <td>${locPhase(b.key, b.phase)}</td>
             <td>${b.effective_multiplier}x</td>
-            <td>${fmtUsd2.format(b.simulated_usd)}</td>
             <td>${locDcaAction(b.key, b.effective_multiplier, b.effective_multiplier !== b.base_multiplier, b.action_text)}</td>
           </tr>`;
         })
@@ -944,330 +1382,6 @@
         : `Block #${fmtInt.format(sp.block_height)} (${fmtInt.format(sp.blocks_into_cycle)} of 210,000). Statistical peak at ${sp.peak_progress_pct}% (red) and trough zone at ${sp.trough_progress_pct}% (green).`;
   }
 
-  /* ================== CAUSAL BACKTEST ENGINE (1:1 parity with src/backtest.py) ================== */
-  function resolveBandClient(score, trendVeto) {
-    const s = Math.max(0, Math.min(100, score));
-    let band;
-    if (s < 20) band = { key: "capitulacion", isBuy: true, mult: 2.5 };
-    else if (s < 35) band = { key: "acumulacion", isBuy: true, mult: 1.5 };
-    else if (s < 55) band = { key: "neutra", isBuy: true, mult: 1.0 };
-    else if (s < 70) band = { key: "caliente", isBuy: false, mult: 0.0 };
-    else if (s < 85) band = { key: "sobrecompra", isBuy: false, mult: 0.0 };
-    else band = { key: "extremo_ciclo", isBuy: false, mult: 0.0 };
-    if (trendVeto && s >= 70) return { key: "caliente", isBuy: false, mult: 0.0 };
-    return band;
-  }
-
-  function computeCausalBacktest(series, startSpec, monthlyBudget, mode) {
-    const {
-      dates,
-      price_usd: prices,
-      risk_score: scores,
-      score_power_law: sPl,
-      score_nupl: sNu,
-      score_momentum: sMo,
-      score_spiral: sSp,
-      momentum_ref_usd: mRef,
-    } = series;
-    const n = dates.length;
-    if (!n || monthlyBudget <= 0) return null;
-
-    const sunFlags = [];
-    const vetoArr = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      const dt = new Date(`${dates[i]}T00:00:00Z`);
-      const p = prices[i];
-      const m = mRef[i];
-      if (dt.getUTCDay() === 0 && p > 0 && m > 0) {
-        sunFlags.push(p < m);
-        if (sunFlags.length > 2) sunFlags.shift();
-      }
-      vetoArr[i] = sunFlags.length === 2 && sunFlags[0] && sunFlags[1] ? 1 : 0;
-    }
-
-    let targetStartDate = startSpec;
-    if (startSpec === "4Y") {
-      const lastDt = new Date(`${dates[n - 1]}T00:00:00Z`);
-      lastDt.setUTCFullYear(lastDt.getUTCFullYear() - 4);
-      targetStartDate = lastDt.toISOString().slice(0, 10);
-    }
-
-    let startIdx = 0;
-    for (let i = 0; i < n; i++) {
-      if (dates[i] >= targetStartDate) {
-        startIdx = i;
-        break;
-      }
-    }
-
-    let fixedBtc = 0, fixedSpent = 0;
-    let watcherBtc = 0, watcherCash = 0, watcherSpent = 0;
-    let watcherBuys = 0, watcherPaused = 0, watcherSells = 0;
-    let totalBudget = 0, monthsCount = 0;
-    let lastMonth = "";
-
-    let fixedPeak = 0, fixedMaxDd = 0;
-    let watcherPeak = 0, watcherMaxDd = 0;
-
-    const curveDates = [];
-    const watcherEquity = [];
-    const fixedEquity = [];
-    const budgetCurve = [];
-    let lastPrice = prices[n - 1] || 0;
-
-    for (let i = startIdx; i < n; i++) {
-      const price = prices[i];
-      const score = scores[i];
-      if (price === null || price <= 0 || score === null) continue;
-      lastPrice = price;
-      const dStr = dates[i];
-      const mKey = dStr.slice(0, 7);
-      const isRebal = mKey !== lastMonth;
-
-      if (isRebal) {
-        lastMonth = mKey;
-        monthsCount++;
-        totalBudget += monthlyBudget;
-
-        fixedBtc += monthlyBudget / price;
-        fixedSpent += monthlyBudget;
-
-        watcherCash += monthlyBudget;
-        const vals = [sPl[i], sNu[i], sMo[i], sSp[i]].filter((v) => v !== null && v !== undefined);
-        const disp = vals.length >= 2 ? Math.max(...vals) - Math.min(...vals) : 0;
-        const highDiv = disp > 35.0;
-        const band = resolveBandClient(score, vetoArr[i] === 1);
-
-        if (band.isBuy && band.mult > 0) {
-          const effMult = highDiv ? band.mult * 0.5 : band.mult;
-          const actualBuy = Math.min(watcherCash, monthlyBudget * effMult);
-          if (actualBuy > 0) {
-            watcherBtc += actualBuy / price;
-            watcherCash -= actualBuy;
-            watcherSpent += actualBuy;
-            watcherBuys++;
-          }
-        } else {
-          watcherPaused++;
-          if (mode === "full_cycle" && watcherBtc > 0) {
-            const sellFrac = band.key === "sobrecompra" ? 0.075 : band.key === "extremo_ciclo" ? 0.2 : 0;
-            if (sellFrac > 0) {
-              const sold = watcherBtc * sellFrac;
-              watcherBtc -= sold;
-              watcherCash += sold * price;
-              watcherSells++;
-            }
-          }
-        }
-      }
-
-      const fEq = fixedBtc * price;
-      const wEq = watcherBtc * price + watcherCash;
-
-      if (fEq > fixedPeak) fixedPeak = fEq;
-      if (fixedPeak > 0) {
-        const dd = ((fEq - fixedPeak) / fixedPeak) * 100;
-        if (dd < fixedMaxDd) fixedMaxDd = dd;
-      }
-      if (wEq > watcherPeak) watcherPeak = wEq;
-      if (watcherPeak > 0) {
-        const dd = ((wEq - watcherPeak) / watcherPeak) * 100;
-        if (dd < watcherMaxDd) watcherMaxDd = dd;
-      }
-
-      if (isRebal || i === n - 1) {
-        curveDates.push(dStr);
-        watcherEquity.push(wEq);
-        fixedEquity.push(fEq);
-        budgetCurve.push(totalBudget);
-      }
-    }
-
-    if (monthsCount === 0) return null;
-
-    const fixedFinal = fixedBtc * lastPrice;
-    const watcherFinal = watcherBtc * lastPrice + watcherCash;
-    const fixedAvg = fixedBtc > 0 ? fixedSpent / fixedBtc : 0;
-    const watcherAvg = watcherBtc > 0 ? watcherSpent / watcherBtc : 0;
-
-    return {
-      startDate: dates[startIdx],
-      endDate: dates[n - 1],
-      monthsCount,
-      totalBudget,
-      watcher: {
-        finalVal: watcherFinal,
-        roiPct: ((watcherFinal - totalBudget) / totalBudget) * 100,
-        btc: watcherBtc,
-        avgPrice: watcherAvg,
-        cash: watcherCash,
-        maxDd: watcherMaxDd,
-        buys: watcherBuys,
-        paused: watcherPaused,
-        sells: watcherSells,
-      },
-      fixed: {
-        finalVal: fixedFinal,
-        roiPct: ((fixedFinal - totalBudget) / totalBudget) * 100,
-        btc: fixedBtc,
-        avgPrice: fixedAvg,
-        maxDd: fixedMaxDd,
-      },
-      valAdvPct: fixedFinal > 0 ? ((watcherFinal / fixedFinal) - 1) * 100 : 0,
-      btcAdvPct: fixedBtc > 0 ? ((watcherBtc / fixedBtc) - 1) * 100 : 0,
-      avgDiscPct: fixedAvg > 0 && watcherAvg > 0 ? ((fixedAvg - watcherAvg) / fixedAvg) * 100 : 0,
-      curveDates,
-      watcherEquity,
-      fixedEquity,
-      budgetCurve,
-    };
-  }
-
-  function setDelta(node, text, isPos) {
-    node.textContent = text;
-    node.classList.remove("pos", "neg");
-    node.classList.add(isPos ? "pos" : "neg");
-  }
-
-  function runAndRenderBacktest() {
-    if (!state.payload || !state.payload.series) return;
-    const bt = computeCausalBacktest(state.payload.series, state.btStart, state.btBudget, state.btMode);
-    state.btResult = bt;
-    if (!bt) return;
-
-    const fixedLbl = state.lang === "es" ? "DCA fijo" : "Fixed DCA";
-    el("btWatcherVal").textContent = fmtUsd0.format(bt.watcher.finalVal);
-    el("btFixedVal").textContent = `${fixedLbl}: ${fmtUsd0.format(bt.fixed.finalVal)} (${bt.fixed.roiPct >= 0 ? "+" : ""}${bt.fixed.roiPct.toFixed(0)}%)`;
-    setDelta(el("btValAdvBadge"), `${bt.valAdvPct >= 0 ? "+" : ""}${bt.valAdvPct.toFixed(1)}%`, bt.valAdvPct >= 0);
-
-    el("btWatcherBtc").textContent = `${bt.watcher.btc.toFixed(4)} BTC`;
-    el("btFixedBtc").textContent = `${fixedLbl}: ${bt.fixed.btc.toFixed(4)} BTC`;
-    setDelta(el("btBtcAdvBadge"), `${bt.btcAdvPct >= 0 ? "+" : ""}${bt.btcAdvPct.toFixed(1)}%`, bt.btcAdvPct >= 0);
-
-    el("btWatcherAvg").textContent = bt.watcher.avgPrice > 0 ? fmtUsd0.format(bt.watcher.avgPrice) : "--";
-    el("btFixedAvg").textContent = `${fixedLbl}: ${fmtUsd0.format(bt.fixed.avgPrice)}`;
-    setDelta(
-      el("btAvgAdvBadge"),
-      `${bt.avgDiscPct >= 0 ? "-" : "+"}${Math.abs(bt.avgDiscPct).toFixed(1)}%`,
-      bt.avgDiscPct >= 0
-    );
-
-    el("btWatcherDd").textContent = `${bt.watcher.maxDd.toFixed(1)}%`;
-    el("btFixedDd").textContent = `${fixedLbl}: ${bt.fixed.maxDd.toFixed(1)}%`;
-    const ddSaved = bt.watcher.maxDd - bt.fixed.maxDd;
-    setDelta(el("btDdAdvBadge"), `${ddSaved >= 0 ? "+" : ""}${ddSaved.toFixed(1)} pts`, ddSaved >= 0);
-
-    el("btFootnote").textContent =
-      state.lang === "es"
-        ? `${bt.startDate} a ${bt.endDate} · ${bt.monthsCount} meses · Presupuesto idéntico: ${fmtUsd0.format(bt.totalBudget)} · BTC Watcher ROI: ${bt.watcher.roiPct >= 0 ? "+" : ""}${bt.watcher.roiPct.toFixed(1)}% · Compras: ${bt.watcher.buys} · Pausados (>55): ${bt.watcher.paused} · Tramos vendidos (≥70): ${bt.watcher.sells} · Caja en reserva: ${fmtUsd0.format(bt.watcher.cash)}`
-        : `${bt.startDate} to ${bt.endDate} · ${bt.monthsCount} months · Identical budget: ${fmtUsd0.format(bt.totalBudget)} · BTC Watcher ROI: ${bt.watcher.roiPct >= 0 ? "+" : ""}${bt.watcher.roiPct.toFixed(1)}% · Buys: ${bt.watcher.buys} · Paused (>55): ${bt.watcher.paused} · Profit trims (≥70): ${bt.watcher.sells} · Cash reserve: ${fmtUsd0.format(bt.watcher.cash)}`;
-
-    drawBacktestChart();
-  }
-
-  function drawBacktestChart() {
-    const bt = state.btResult;
-    const canvas = el("backtestCanvas");
-    const tooltip = el("backtestTooltip");
-    if (!bt || !canvas) return;
-
-    const { ctx, width, height } = prepareCanvas(canvas);
-    ctx.clearRect(0, 0, width, height);
-    const pad = { top: 16, right: 64, bottom: 26, left: 16 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-    if (plotW <= 20 || plotH <= 20) return;
-
-    const n = bt.curveDates.length;
-    let maxVal = 1;
-    for (let i = 0; i < n; i++) {
-      if (bt.watcherEquity[i] > maxVal) maxVal = bt.watcherEquity[i];
-      if (bt.fixedEquity[i] > maxVal) maxVal = bt.fixedEquity[i];
-      if (bt.budgetCurve[i] > maxVal) maxVal = bt.budgetCurve[i];
-    }
-    maxVal *= 1.07;
-
-    const xAt = (idx) => pad.left + (idx / Math.max(1, n - 1)) * plotW;
-    const yAt = (val) => pad.top + (1 - val / maxVal) * plotH;
-
-    ctx.strokeStyle = "#161619";
-    ctx.lineWidth = 1;
-    ctx.fillStyle = "#52525b";
-    ctx.font = '300 10.5px "SwissGrotesk", "Helvetica Neue", Arial, sans-serif';
-    ctx.textAlign = "left";
-
-    for (let g = 0; g <= 4; g++) {
-      const ratio = g / 4;
-      const y = pad.top + ratio * plotH;
-      const v = maxVal * (1 - ratio);
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + plotW, y);
-      ctx.stroke();
-
-      const lbl = v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `$${Math.round(v)}`;
-      ctx.fillText(lbl, pad.left + plotW + 8, y + 3.5);
-    }
-
-    drawDateAxis(ctx, bt.curveDates, 0, n - 1, xAt, height - 7, plotW);
-
-    function strokeCurve(arr, color, widthPx, dash = []) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = widthPx;
-      ctx.setLineDash(dash);
-      for (let i = 0; i < n; i++) {
-        const x = xAt(i);
-        const y = yAt(arr[i]);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    strokeCurve(bt.budgetCurve, "#52525b", 1.0, [4, 4]);
-    strokeCurve(bt.fixedEquity, "#a1a1aa", 1.35);
-    strokeCurve(bt.watcherEquity, "#f7931a", 1.85);
-
-    if (state.btHoverIdx !== null && state.btHoverIdx >= 0 && state.btHoverIdx < n) {
-      const hi = state.btHoverIdx;
-      const hx = xAt(hi);
-      const hy = yAt(bt.watcherEquity[hi]);
-
-      ctx.save();
-      ctx.strokeStyle = "#3f3f46";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(hx, pad.top);
-      ctx.lineTo(hx, pad.top + plotH);
-      ctx.stroke();
-
-      ctx.fillStyle = "#f7931a";
-      ctx.beginPath();
-      ctx.arc(hx, hy, 3.5, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#a1a1aa";
-      ctx.beginPath();
-      ctx.arc(hx, yAt(bt.fixedEquity[hi]), 3, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.restore();
-
-      const fLbl = state.lang === "es" ? "DCA fijo" : "Fixed DCA";
-      const bLbl = state.lang === "es" ? "Presupuesto" : "Budget";
-      tooltip.innerHTML = `
-        <div class="tt-date">${bt.curveDates[hi]}</div>
-        <div class="tt-row"><span>BTC Watcher</span><strong style="color:#f7931a">${fmtUsd0.format(bt.watcherEquity[hi])}</strong></div>
-        <div class="tt-row"><span>${fLbl}</span><strong>${fmtUsd0.format(bt.fixedEquity[hi])}</strong></div>
-        <div class="tt-row"><span>${bLbl}</span><strong>${fmtUsd0.format(bt.budgetCurve[hi])}</strong></div>
-      `;
-      positionTooltip(tooltip, hx, hy, width, height);
-    } else {
-      tooltip.classList.add("hidden");
-    }
-  }
-
   /* ================== SWISS MINIMALIST 1200x675 X SHARE CARD PNG ================== */
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -1288,7 +1402,7 @@
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const font = '"SwissGrotesk", "Helvetica Neue", Arial, sans-serif';
+    const font = '"Satoshi", -apple-system, "Segoe UI", sans-serif';
 
     // Matte obsidian Swiss background
     ctx.fillStyle = "#080809";
@@ -1436,7 +1550,7 @@
     ctx.fillStyle = "#71717a";
     ctx.font = `300 14px ${font}`;
     ctx.fillText(
-      state.lang === "es" ? "Sensores causales (0–100 · cero sesgo de futuro)" : "Causal sensors (0–100 · zero look-ahead bias)",
+      state.lang === "es" ? "Indicadores causales (0–100 · cero sesgo de futuro)" : "Causal indicators (0–100 · zero look-ahead bias)",
       632,
       128
     );
@@ -1552,309 +1666,400 @@
     showToast(t("cardToast"));
   }
 
-  /* ================== MINIMALIST CHARTS + TOUCH SUPPORT ================== */
-  function getVisibleSlice() {
-    if (!state.payload || !state.payload.series) return null;
+  function lookupHistoricalBtcPrice(ymd) {
+    if (!state.payload) return null;
+    const spot = state.payload.summary ? state.payload.summary.price_usd : null;
+    if (!ymd) return spot;
+    if (ymd >= (state.payload.date_utc || "")) return spot;
     const s = state.payload.series;
-    const total = s.dates.length;
-    if (total === 0) return null;
-    const startIdx = state.rangeDays > 0 ? Math.max(0, total - state.rangeDays) : 0;
-    return { s, startIdx, endIdx: total - 1, count: total - startIdx };
-  }
+    if (!s || !Array.isArray(s.dates) || !Array.isArray(s.price_usd) || s.dates.length === 0) return spot;
 
-  function prepareCanvas(canvas) {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(150, Math.floor(rect.height * dpr));
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx, width: rect.width, height: rect.height };
-  }
-
-  function drawCharts() {
-    const slice = getVisibleSlice();
-    if (!slice) return;
-    drawPriceChartMinimal(slice);
-    drawRiskChartMinimal(slice);
-  }
-
-  function drawPriceChartMinimal(slice) {
-    const canvas = el("priceRainbowCanvas");
-    const tooltip = el("priceTooltip");
-    const { ctx, width, height } = prepareCanvas(canvas);
-    const { s, startIdx, endIdx, count } = slice;
-
-    ctx.clearRect(0, 0, width, height);
-    const pad = { top: 18, right: 64, bottom: 28, left: 16 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-    if (plotW <= 20 || plotH <= 20) return;
-
-    const useLog = state.priceScale === "log";
-    const tx = (val) => (useLog ? Math.log10(Math.max(0.01, val)) : val);
-
-    let minV = Infinity;
-    let maxV = -Infinity;
-    for (let i = startIdx; i <= endIdx; i++) {
-      for (const arr of [s.price_usd, s.band_m15_usd, s.band_p16_usd, s.fair_value_usd]) {
-        const v = arr[i];
-        if (v !== null && v > 0) {
-          const tv = tx(v);
-          if (tv < minV) minV = tv;
-          if (tv > maxV) maxV = tv;
-        }
+    // Búsqueda binaria sobre fechas ordenadas ascendentemente
+    let lo = 0;
+    let hi = s.dates.length - 1;
+    let best = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (s.dates[mid] === ymd) {
+        best = mid;
+        break;
+      }
+      if (s.dates[mid] < ymd) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
       }
     }
-    if (!Number.isFinite(minV) || !Number.isFinite(maxV)) return;
-    const span = Math.max(1e-6, maxV - minV);
-    minV -= span * 0.05;
-    maxV += span * 0.05;
+    if (best >= 0 && s.price_usd[best] > 0) return Math.round(s.price_usd[best] * 100) / 100;
+    return spot;
+  }
 
-    const xAt = (idx) => pad.left + ((idx - startIdx) / Math.max(1, count - 1)) * plotW;
-    const yAt = (val) => pad.top + (1 - (tx(val) - minV) / (maxV - minV)) * plotH;
+  function escapeHtml(raw) {
+    return String(raw || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-    ctx.strokeStyle = "#161619";
-    ctx.lineWidth = 1;
-    ctx.fillStyle = "#52525b";
-    ctx.font = '300 10.5px "SwissGrotesk", "Helvetica Neue", Arial, sans-serif';
-    ctx.textAlign = "left";
+  function sortJournalEntries(entries, mode = "date-desc") {
+    const asc = mode === "date-asc";
+    return [...entries].sort((a, b) => {
+      if (a.date !== b.date) {
+        return asc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+      }
+      return asc
+        ? String(a.id || "").localeCompare(String(b.id || ""))
+        : String(b.id || "").localeCompare(String(a.id || ""));
+    });
+  }
 
-    for (let g = 0; g <= 4; g++) {
-      const ratio = g / 4;
-      const y = pad.top + ratio * plotH;
-      const rawT = maxV - ratio * (maxV - minV);
-      const priceVal = useLog ? Math.pow(10, rawT) : rawT;
+  async function persistDcaJournal(entries, { applyAutoSort = true } = {}) {
+    const nextList =
+      applyAutoSort && state.journalSortMode !== "manual"
+        ? sortJournalEntries(entries, state.journalSortMode)
+        : [...entries];
+    state.journalEntries = nextList;
+    try {
+      localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(nextList));
+    } catch (_) {}
 
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + plotW, y);
-      ctx.stroke();
-
-      const lbl =
-        priceVal >= 1000
-          ? `$${(priceVal / 1000).toFixed(priceVal >= 10000 ? 0 : 1)}k`
-          : `$${priceVal.toFixed(priceVal >= 10 ? 0 : 2)}`;
-      ctx.fillText(lbl, pad.left + plotW + 8, y + 3.5);
-    }
-
-    drawDateAxis(ctx, s.dates, startIdx, endIdx, xAt, height - 8, plotW);
-
-    const step = Math.max(1, Math.floor(count / 900));
-    function strokeLine(arr, color, widthPx = 1.0, dash = []) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = widthPx;
-      ctx.setLineDash(dash);
-      let moved = false;
-      for (let i = startIdx; i <= endIdx; i += step) {
-        const v = arr[i];
-        if (v !== null && v > 0) {
-          const x = xAt(i);
-          const y = yAt(v);
-          if (!moved) {
-            ctx.moveTo(x, y);
-            moved = true;
-          } else {
-            ctx.lineTo(x, y);
+    if (isLocalhost() && !state.isStaticMode) {
+      try {
+        const resp = await fetch("/api/dca-journal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entries: nextList }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data.entries)) {
+            state.journalEntries = data.entries;
+            try {
+              localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(data.entries));
+            } catch (_) {}
           }
         }
-      }
-      if (arr[endIdx] !== null && arr[endIdx] > 0) {
-        ctx.lineTo(xAt(endIdx), yAt(arr[endIdx]));
-      }
-      ctx.stroke();
-      ctx.restore();
+      } catch (_) {}
     }
+    renderDcaJournal();
+  }
 
-    strokeLine(s.band_m08_usd, "#1f1f23", 0.8);
-    strokeLine(s.band_p10_usd, "#1f1f23", 0.8);
-    strokeLine(s.band_m15_usd, "rgba(34, 197, 94, 0.55)", 1.0);
-    strokeLine(s.band_p16_usd, "rgba(239, 68, 68, 0.55)", 1.0);
-    strokeLine(s.momentum_ref_usd, "#52525b", 1.1, [4, 4]);
-    strokeLine(s.fair_value_usd, "#f7931a", 1.35);
-    strokeLine(s.price_usd, "#fafafa", 1.65);
+  function detectOrderMode(entries) {
+    if (!entries || entries.length < 2) return "date-desc";
+    let isDesc = true;
+    let isAsc = true;
+    for (let i = 1; i < entries.length; i++) {
+      if (entries[i - 1].date < entries[i].date) isDesc = false;
+      if (entries[i - 1].date > entries[i].date) isAsc = false;
+    }
+    if (isDesc) return "date-desc";
+    if (isAsc) return "date-asc";
+    return "manual";
+  }
 
-    if (state.hoverIndex !== null && state.hoverIndex >= startIdx && state.hoverIndex <= endIdx) {
-      const hi = state.hoverIndex;
-      const hx = xAt(hi);
-      const hy = yAt(s.price_usd[hi]);
+  async function moveJournalEntry(entryId, delta) {
+    const list = [...state.journalEntries];
+    const idx = list.findIndex((e) => e.id === entryId);
+    if (idx < 0) return;
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    state.journalSortMode = "manual";
+    await persistDcaJournal(list, { applyAutoSort: false });
+  }
 
-      ctx.save();
-      ctx.strokeStyle = "#3f3f46";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(hx, pad.top);
-      ctx.lineTo(hx, pad.top + plotH);
-      ctx.stroke();
+  async function reorderJournalByIds(sourceId, targetId) {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const list = [...state.journalEntries];
+    const fromIdx = list.findIndex((e) => e.id === sourceId);
+    const toIdx = list.findIndex((e) => e.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = list.splice(fromIdx, 1);
+    list.splice(toIdx, 0, moved);
+    state.journalSortMode = "manual";
+    await persistDcaJournal(list, { applyAutoSort: false });
+  }
 
-      ctx.fillStyle = "#f7931a";
-      ctx.beginPath();
-      ctx.arc(hx, hy, 3.5, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.restore();
-
-      const fv = s.fair_value_usd[hi];
-      const mom = s.momentum_ref_usd[hi];
-      tooltip.innerHTML = `
-        <div class="tt-date">${s.dates[hi]}</div>
-        <div class="tt-row"><span>${state.lang === "es" ? "Precio" : "Price"}</span><strong>${fmtUsd0.format(s.price_usd[hi])}</strong></div>
-        <div class="tt-row"><span>${state.lang === "es" ? "Valor justo" : "Fair value"}</span><strong>${fv ? fmtUsd0.format(fv) : "--"}</strong></div>
-        <div class="tt-row"><span>${state.lang === "es" ? "Banda" : "Band"}</span><strong>${locRainbow(s.rainbow_band[hi])}</strong></div>
-        <div class="tt-row"><span>Ref. 200d/STH</span><strong>${mom ? fmtUsd0.format(mom) : "--"}</strong></div>
-      `;
-      positionTooltip(tooltip, hx, hy, width, height);
+  async function toggleSortJournalByDate() {
+    if (state.journalSortMode === "date-desc") {
+      state.journalSortMode = "date-asc";
     } else {
-      tooltip.classList.add("hidden");
+      state.journalSortMode = "date-desc";
     }
+    await persistDcaJournal(state.journalEntries, { applyAutoSort: true });
   }
 
-  function drawRiskChartMinimal(slice) {
-    const canvas = el("riskHistoryCanvas");
-    const tooltip = el("riskTooltip");
-    const { ctx, width, height } = prepareCanvas(canvas);
-    const { s, startIdx, endIdx, count } = slice;
-
-    ctx.clearRect(0, 0, width, height);
-    const pad = { top: 14, right: 64, bottom: 26, left: 16 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-    if (plotW <= 20 || plotH <= 20) return;
-
-    const xAt = (idx) => pad.left + ((idx - startIdx) / Math.max(1, count - 1)) * plotW;
-    const yAt = (score) => pad.top + (1 - score / 100) * plotH;
-
-    ctx.fillStyle = "rgba(239, 68, 68, 0.045)";
-    ctx.fillRect(pad.left, yAt(100), plotW, yAt(70) - yAt(100));
-    ctx.fillStyle = "rgba(34, 197, 94, 0.045)";
-    ctx.fillRect(pad.left, yAt(20), plotW, yAt(0) - yAt(20));
-
-    ctx.font = '300 10.5px "SwissGrotesk", "Helvetica Neue", Arial, sans-serif';
-    ctx.textAlign = "left";
-    for (const lvl of [0, 20, 50, 70, 100]) {
-      const y = yAt(lvl);
-      if (lvl === 20) ctx.strokeStyle = "rgba(34, 197, 94, 0.35)";
-      else if (lvl === 70) ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
-      else ctx.strokeStyle = "#161619";
-      ctx.lineWidth = 1;
-
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + plotW, y);
-      ctx.stroke();
-
-      ctx.fillStyle = "#52525b";
-      ctx.fillText(`${lvl}`, pad.left + plotW + 8, y + 3.5);
-    }
-
-    drawDateAxis(ctx, s.dates, startIdx, endIdx, xAt, height - 7, plotW);
-
-    const step = Math.max(1, Math.floor(count / 900));
-    function strokeScoreLine(arr, color, widthPx) {
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = widthPx;
-      let started = false;
-      for (let i = startIdx; i <= endIdx; i += step) {
-        const v = arr[i];
-        if (v !== null) {
-          const x = xAt(i);
-          const y = yAt(v);
-          if (!started) {
-            ctx.moveTo(x, y);
-            started = true;
-          } else {
-            ctx.lineTo(x, y);
-          }
-        }
+  async function syncJournalFromServer() {
+    if (!isLocalhost() || state.journalLoadedFromServer) return;
+    state.journalLoadedFromServer = true;
+    try {
+      const resp = await fetch("/api/dca-journal", { cache: "no-store" });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!Array.isArray(data.entries)) return;
+      if (data.entries.length > 0) {
+        state.journalEntries = [...data.entries];
+        state.journalSortMode = detectOrderMode(state.journalEntries);
+        try {
+          localStorage.setItem(STORAGE_JOURNAL_KEY, JSON.stringify(state.journalEntries));
+        } catch (_) {}
+        renderDcaJournal();
+      } else if (state.journalEntries.length > 0) {
+        // Migra entradas previas de localStorage al archivo privado en disco
+        await persistDcaJournal(state.journalEntries, { applyAutoSort: false });
       }
-      if (arr[endIdx] !== null) ctx.lineTo(xAt(endIdx), yAt(arr[endIdx]));
-      ctx.stroke();
-    }
+    } catch (_) {}
+  }
 
-    if (state.showSubscores) {
-      strokeScoreLine(s.score_power_law, "rgba(247, 147, 26, 0.45)", 1.0);
-      strokeScoreLine(s.score_nupl, "rgba(212, 212, 216, 0.38)", 1.0);
-      strokeScoreLine(s.score_momentum, "rgba(113, 113, 122, 0.45)", 1.0);
-      strokeScoreLine(s.score_spiral, "rgba(82, 82, 91, 0.45)", 1.0);
-    }
+  function updateJournalBtcPreview() {
+    const prevNode = el("journalBtcPreview");
+    if (!prevNode) return;
+    const usd = parseFloat(el("journalUsdInput") && el("journalUsdInput").value);
+    const price = parseFloat(el("journalPriceInput") && el("journalPriceInput").value);
+    const dateVal = el("journalDateInput") && el("journalDateInput").value;
+    const isEs = state.lang === "es";
 
-    strokeScoreLine(s.risk_score, "#fafafa", 1.65);
-
-    if (state.hoverIndex !== null && state.hoverIndex >= startIdx && state.hoverIndex <= endIdx) {
-      const hi = state.hoverIndex;
-      const sc = s.risk_score[hi];
-      const hx = xAt(hi);
-      const hy = yAt(sc);
-
-      ctx.save();
-      ctx.strokeStyle = "#3f3f46";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(hx, pad.top);
-      ctx.lineTo(hx, pad.top + plotH);
-      ctx.stroke();
-
-      ctx.fillStyle = meterColor(sc);
-      ctx.beginPath();
-      ctx.arc(hx, hy, 3.5, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.restore();
-
-      const nuTxt = s.score_nupl[hi] !== null ? `${Math.round(s.score_nupl[hi])}` : "N/A";
-      tooltip.innerHTML = `
-        <div class="tt-date">${s.dates[hi]} · ${state.lang === "es" ? "Riesgo" : "Risk"} ${Math.round(sc)} / 100</div>
-        <div class="tt-row"><span>Power Law</span><strong>${Math.round(s.score_power_law[hi])}</strong></div>
-        <div class="tt-row"><span>NUPL</span><strong>${nuTxt}</strong></div>
-        <div class="tt-row"><span>Momentum</span><strong>${Math.round(s.score_momentum[hi])}</strong></div>
-        <div class="tt-row"><span>${state.lang === "es" ? "Ciclo Halving" : "Halving"}</span><strong>${Math.round(s.score_spiral[hi])}</strong></div>
-      `;
-      positionTooltip(tooltip, hx, hy, width, height);
+    if (usd > 0 && price > 0) {
+      const btc = usd / price;
+      const histP = lookupHistoricalBtcPrice(dateVal);
+      const histHint =
+        histP && dateVal
+          ? isEs
+            ? ` · Ref. BTC (${formatShortDate(dateVal, "es")}): ${fmtUsd0.format(histP)}`
+            : ` · BTC ref (${formatShortDate(dateVal, "en")}): ${fmtUsd0.format(histP)}`
+          : "";
+      prevNode.textContent = isEs
+        ? `Equivale a ${btc.toFixed(6)} BTC${histHint}`
+        : `Equals ${btc.toFixed(6)} BTC${histHint}`;
+    } else if (dateVal) {
+      const histP = lookupHistoricalBtcPrice(dateVal);
+      prevNode.textContent = histP
+        ? isEs
+          ? `Precio histórico BTC el ${dateVal}: ${fmtUsd0.format(histP)} (puedes ajustarlo a tu precio exacto)`
+          : `Historical BTC price on ${dateVal}: ${fmtUsd0.format(histP)} (editable to your exact fill)`
+        : "—";
     } else {
-      tooltip.classList.add("hidden");
+      prevNode.textContent = "—";
     }
   }
 
-  function drawDateAxis(ctx, dates, startIdx, endIdx, xAt, yText, plotW) {
-    ctx.fillStyle = "#52525b";
-    ctx.font = '300 10.5px "SwissGrotesk", "Helvetica Neue", Arial, sans-serif';
-    const ticks = Math.min(7, Math.max(3, Math.floor(plotW / 145)));
-    for (let tIdx = 0; tIdx <= ticks; tIdx++) {
-      ctx.textAlign = tIdx === 0 ? "left" : tIdx === ticks ? "right" : "center";
-      const idx = Math.round(startIdx + (tIdx / ticks) * (endIdx - startIdx));
-      const d = dates[idx];
-      if (d) ctx.fillText(d.slice(0, 7), xAt(idx), yText);
+  function resetJournalForm() {
+    state.editingJournalId = null;
+    const dateEl = el("journalDateInput");
+    const usdEl = el("journalUsdInput");
+    const priceEl = el("journalPriceInput");
+    const noteEl = el("journalNoteInput");
+    const saveBtn = el("btnJournalSave");
+    const cancelBtn = el("btnJournalCancel");
+
+    const defDate = state.dcaDate || todayLocalYmd();
+    if (dateEl) dateEl.value = defDate;
+    if (usdEl) usdEl.value = "";
+    if (priceEl) {
+      const refP = lookupHistoricalBtcPrice(defDate);
+      priceEl.value = refP ? String(Math.round(refP)) : "";
+    }
+    if (noteEl) noteEl.value = "";
+    if (saveBtn) saveBtn.textContent = t("jAddBtn");
+    if (cancelBtn) cancelBtn.classList.add("hidden");
+    updateJournalBtcPreview();
+    renderDcaJournal();
+  }
+
+  function startEditJournalEntry(entryId) {
+    const found = state.journalEntries.find((e) => e.id === entryId);
+    if (!found) return;
+    state.editingJournalId = found.id;
+    el("journalDateInput").value = found.date;
+    el("journalUsdInput").value = String(found.usd);
+    el("journalPriceInput").value = String(found.price_usd);
+    el("journalNoteInput").value = found.note || "";
+    el("btnJournalSave").textContent = t("jSaveBtn");
+    el("btnJournalCancel").classList.remove("hidden");
+    updateJournalBtcPreview();
+    renderDcaJournal();
+    el("journalUsdInput").focus();
+  }
+
+  function fillTodayPurchaseIntoForm() {
+    state.editingJournalId = null;
+    const today = todayLocalYmd();
+    const spot = state.payload && state.payload.summary ? state.payload.summary.price_usd : null;
+    let suggestedUsd = "";
+    if (state.payload) {
+      if (state.advisorMode === "capital" && state.payload.capital_plan && state.payload.capital_plan.buy_now_usd > 0) {
+        suggestedUsd = String(state.payload.capital_plan.buy_now_usd);
+      } else if (state.payload.dca && state.payload.dca.amount_usd > 0) {
+        suggestedUsd = String(state.payload.dca.amount_usd);
+      }
+    }
+    el("journalDateInput").value = today;
+    el("journalUsdInput").value = suggestedUsd;
+    el("journalPriceInput").value = spot ? String(Math.round(spot * 100) / 100) : "";
+    el("journalNoteInput").value =
+      state.lang === "es"
+        ? state.advisorMode === "capital" ? "Compra hoy" : "Compra DCA"
+        : state.advisorMode === "capital" ? "Today's buy" : "DCA buy";
+    el("btnJournalSave").textContent = t("jAddBtn");
+    el("btnJournalCancel").classList.add("hidden");
+    updateJournalBtcPreview();
+    el("journalUsdInput").focus();
+  }
+
+  function exportJournalCsv() {
+    const header = "date,usd,price_usd,btc,note";
+    const lines = state.journalEntries.map((e) => {
+      const safeNote = String(e.note || "").replace(/"/g, '""');
+      return `${e.date},${e.usd},${e.price_usd},${e.btc},"${safeNote}"`;
+    });
+    const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mi_bitacora_dca.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function importJournalCsvText(text) {
+    const lines = String(text || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+
+    const imported = [];
+    for (let i = 0; i < lines.length; i++) {
+      const sep = lines[i].includes(";") && !lines[i].includes(",") ? ";" : ",";
+      const cols = lines[i].split(sep).map((c) => c.trim().replace(/^"|"$/g, ""));
+      const rawDate = cols[0] || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) continue;
+      const usd = parseFloat(cols[1]);
+      let priceUsd = parseFloat(cols[2]);
+      if (!(priceUsd > 0)) {
+        const hist = lookupHistoricalBtcPrice(rawDate);
+        priceUsd = hist || 0;
+      }
+      if (!(usd > 0) || !(priceUsd > 0)) continue;
+      const btc = cols[3] && parseFloat(cols[3]) > 0 ? parseFloat(cols[3]) : usd / priceUsd;
+      const note = cols.slice(4).join(" ").trim().slice(0, 120);
+      imported.push({
+        id: `imp-${rawDate}-${Date.now()}-${i}`,
+        date: rawDate,
+        usd: Math.round(usd * 100) / 100,
+        price_usd: Math.round(priceUsd * 100) / 100,
+        btc: Math.round(btc * 1e8) / 1e8,
+        note,
+      });
+    }
+
+    if (imported.length > 0) {
+      persistDcaJournal([...state.journalEntries, ...imported]);
+      showToast(`${t("jImportedToast")} (+${imported.length})`);
     }
   }
 
-  function positionTooltip(node, hx, hy, boxW, boxH) {
-    node.classList.remove("hidden");
-    const tw = node.offsetWidth || 195;
-    const th = node.offsetHeight || 96;
-    let left = hx + 14;
-    if (left + tw > boxW - 68) left = hx - tw - 14;
-    const top = Math.max(8, Math.min(boxH - th - 8, hy - th / 2));
-    node.style.left = `${Math.max(8, left)}px`;
-    node.style.top = `${top}px`;
-  }
+  function renderDcaJournal() {
+    const table = el("dcaJournalTable");
+    if (!table) return;
+    const tbody = table.querySelector("tbody");
+    const entries = state.journalEntries || [];
+    const spot = state.payload && state.payload.summary ? state.payload.summary.price_usd : null;
+    const isEs = state.lang === "es";
 
-  function bindChartPointer(canvasId, onRel, onLeave) {
-    const canvas = el(canvasId);
-    if (!canvas) return;
-    const handleX = (clientX) => {
-      const rect = canvas.getBoundingClientRect();
-      const padLeft = 16;
-      const padRight = 64;
-      const plotW = Math.max(1, rect.width - padLeft - padRight);
-      const rel = Math.max(0, Math.min(1, (clientX - rect.left - padLeft) / plotW));
-      onRel(rel);
-    };
-    canvas.addEventListener("mousemove", (ev) => handleX(ev.clientX));
-    canvas.addEventListener("mouseleave", onLeave);
-    canvas.addEventListener("touchstart", (ev) => { if (ev.touches.length) handleX(ev.touches[0].clientX); }, { passive: true });
-    canvas.addEventListener("touchmove", (ev) => { if (ev.touches.length) handleX(ev.touches[0].clientX); }, { passive: true });
-    canvas.addEventListener("touchend", onLeave);
+    let totalUsd = 0;
+    let totalBtc = 0;
+    for (const e of entries) {
+      totalUsd += Number(e.usd) || 0;
+      totalBtc += Number(e.btc) || 0;
+    }
+
+    el("jTotalInvested").textContent = fmtUsd2.format(totalUsd);
+    el("jTotalBtc").textContent = `${totalBtc.toFixed(5)} BTC`;
+    el("jAvgPrice").textContent = totalBtc > 0 ? fmtUsd0.format(totalUsd / totalBtc) : "--";
+
+    const valNode = el("jCurrentVal");
+    const pnlNode = el("jPnlPct");
+    const dotNode = el("jPnlDot");
+    if (totalBtc > 0 && spot) {
+      const curVal = totalBtc * spot;
+      const pnlPct = totalUsd > 0 ? ((curVal - totalUsd) / totalUsd) * 100 : 0;
+      valNode.textContent = fmtUsd2.format(curVal);
+      pnlNode.textContent = `${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(1)}%`;
+      const col = pnlPct >= 0 ? "#22c55e" : "#ef4444";
+      pnlNode.style.color = col;
+      dotNode.style.background = col;
+    } else {
+      valNode.textContent = "$0";
+      pnlNode.textContent = "";
+      dotNode.style.background = "#52525b";
+    }
+
+    const countEl = el("journalCountLabel");
+    if (countEl) {
+      countEl.textContent = isEs
+        ? `${entries.length} ${entries.length === 1 ? "compra" : "compras"}`
+        : `${entries.length} ${entries.length === 1 ? "buy" : "buys"}`;
+    }
+
+    const saveBtn = el("btnJournalSave");
+    if (saveBtn) {
+      saveBtn.textContent = state.editingJournalId ? t("jSaveBtn") : t("jAddBtn");
+    }
+
+    const sortBtn = el("btnSortJournalDate");
+    const sortInd = el("jDateSortIndicator");
+    if (sortBtn) {
+      const baseLbl = t("jSortDate");
+      if (state.journalSortMode === "date-desc") {
+        sortBtn.textContent = `${baseLbl} ↓`;
+        sortBtn.classList.add("pill-sort-active");
+      } else if (state.journalSortMode === "date-asc") {
+        sortBtn.textContent = `${baseLbl} ↑`;
+        sortBtn.classList.add("pill-sort-active");
+      } else {
+        sortBtn.textContent = isEs ? "Acomodar por fecha" : "Auto-sort by date";
+        sortBtn.classList.remove("pill-sort-active");
+      }
+    }
+    if (sortInd) {
+      sortInd.textContent =
+        state.journalSortMode === "date-desc" ? "↓" : state.journalSortMode === "date-asc" ? "↑" : "↕";
+    }
+
+    if (entries.length === 0) {
+      tbody.innerHTML = `<tr class="journal-empty-row"><td colspan="6">${escapeHtml(t("jEmpty"))}</td></tr>`;
+      return;
+    }
+
+    const upLabel = isEs ? "Subir" : "Move up";
+    const downLabel = isEs ? "Bajar" : "Move down";
+    tbody.innerHTML = entries
+      .map((e, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === entries.length - 1;
+        const clsList = ["journal-draggable"];
+        if (e.id === state.editingJournalId) clsList.push("editing-journal-row");
+        return `<tr class="${clsList.join(" ")}" draggable="true" data-j-row="${escapeHtml(e.id)}">
+          <td>${escapeHtml(e.date)}</td>
+          <td>${fmtUsd2.format(e.usd)}</td>
+          <td>${fmtUsd0.format(e.price_usd)}</td>
+          <td>${Number(e.btc).toFixed(6)}</td>
+          <td>${escapeHtml(e.note || "—")}</td>
+          <td class="col-actions">
+            <span class="row-move-group">
+              <button type="button" class="row-move-btn" data-j-up="${escapeHtml(e.id)}" title="${upLabel}" aria-label="${upLabel}" ${isFirst ? "disabled" : ""}>↑</button>
+              <button type="button" class="row-move-btn" data-j-down="${escapeHtml(e.id)}" title="${downLabel}" aria-label="${downLabel}" ${isLast ? "disabled" : ""}>↓</button>
+            </span>
+            <button type="button" class="row-action-btn" data-j-edit="${escapeHtml(e.id)}">${escapeHtml(t("jEditBtn"))}</button>
+            <button type="button" class="row-action-btn row-action-del" data-j-del="${escapeHtml(e.id)}">${escapeHtml(t("jDelBtn"))}</button>
+          </td>
+        </tr>`;
+      })
+      .join("");
   }
 
   function applyCustomCapitalAvailable() {
@@ -1921,59 +2126,178 @@
     el("btnApplyDca").addEventListener("click", applyCustomDcaBase);
     el("dcaBaseInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter") applyCustomDcaBase(); });
 
-    el("rangeSelector").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-tab");
-      if (!btn) return;
-      for (const b of el("rangeSelector").querySelectorAll(".seg-tab")) b.classList.remove("active");
-      btn.classList.add("active");
-      state.rangeDays = parseInt(btn.dataset.days, 10);
-      state.hoverIndex = null;
-      drawCharts();
-    });
+    const applyDcaDate = (rawYmd) => {
+      if (!rawYmd || !/^\d{4}-\d{2}-\d{2}$/.test(rawYmd)) return;
+      state.dcaDate = rawYmd;
+      localStorage.setItem(STORAGE_DCA_DATE_KEY, rawYmd);
+      if (state.payload) renderAll(state.payload);
+    };
 
-    el("scaleSelector").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-tab");
-      if (!btn) return;
-      for (const b of el("scaleSelector").querySelectorAll(".seg-tab")) b.classList.remove("active");
-      btn.classList.add("active");
-      state.priceScale = btn.dataset.scale;
-      drawCharts();
-    });
+    const dcaDateInput = el("dcaDateInput");
+    if (dcaDateInput) {
+      dcaDateInput.addEventListener("change", (ev) => applyDcaDate(ev.target.value));
+      dcaDateInput.addEventListener("input", (ev) => applyDcaDate(ev.target.value));
+    }
+    const btnDcaToday = el("btnDcaToday");
+    if (btnDcaToday) {
+      btnDcaToday.addEventListener("click", () => {
+        const today = todayLocalYmd();
+        if (dcaDateInput) dcaDateInput.value = today;
+        applyDcaDate(today);
+      });
+    }
 
-    el("chkShowSubscores").addEventListener("change", (ev) => {
-      state.showSubscores = ev.target.checked;
-      drawCharts();
-    });
+    // Eventos de Mi bitácora de compras DCA
+    const jDateInput = el("journalDateInput");
+    const jUsdInput = el("journalUsdInput");
+    const jPriceInput = el("journalPriceInput");
+    if (jDateInput) {
+      jDateInput.value = state.dcaDate || todayLocalYmd();
+      jDateInput.addEventListener("change", () => {
+        if (!state.editingJournalId) {
+          const histP = lookupHistoricalBtcPrice(jDateInput.value);
+          if (histP && jPriceInput) jPriceInput.value = String(Math.round(histP));
+        }
+        updateJournalBtcPreview();
+      });
+    }
+    if (jUsdInput) jUsdInput.addEventListener("input", updateJournalBtcPreview);
+    if (jPriceInput) jPriceInput.addEventListener("input", updateJournalBtcPreview);
 
-    // Backtest controls
-    el("btBudgetInput").value = state.btBudget;
-    el("btStartSelector").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-tab");
-      if (!btn) return;
-      for (const b of el("btStartSelector").querySelectorAll(".seg-tab")) b.classList.remove("active");
-      btn.classList.add("active");
-      state.btStart = btn.dataset.start;
-      state.btHoverIdx = null;
-      runAndRenderBacktest();
-    });
+    const jForm = el("journalForm");
+    if (jForm) {
+      jForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const dateVal = (jDateInput && jDateInput.value) || "";
+        const usdVal = parseFloat(jUsdInput && jUsdInput.value);
+        const priceVal = parseFloat(jPriceInput && jPriceInput.value);
+        const noteVal = ((el("journalNoteInput") && el("journalNoteInput").value) || "").trim().slice(0, 120);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal) || !(usdVal > 0) || !(priceVal > 0)) return;
 
-    el("btModeSelector").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-tab");
-      if (!btn) return;
-      for (const b of el("btModeSelector").querySelectorAll(".seg-tab")) b.classList.remove("active");
-      btn.classList.add("active");
-      state.btMode = btn.dataset.mode;
-      runAndRenderBacktest();
-    });
+        const btcVal = Math.round((usdVal / priceVal) * 1e8) / 1e8;
+        const wasEditing = Boolean(state.editingJournalId);
+        let nextEntries;
+        if (wasEditing) {
+          nextEntries = state.journalEntries.map((item) =>
+            item.id === state.editingJournalId
+              ? { ...item, date: dateVal, usd: Math.round(usdVal * 100) / 100, price_usd: Math.round(priceVal * 100) / 100, btc: btcVal, note: noteVal }
+              : item
+          );
+        } else {
+          nextEntries = [
+            {
+              id: `dca-${dateVal}-${Date.now()}`,
+              date: dateVal,
+              usd: Math.round(usdVal * 100) / 100,
+              price_usd: Math.round(priceVal * 100) / 100,
+              btc: btcVal,
+              note: noteVal,
+            },
+            ...state.journalEntries,
+          ];
+        }
+        await persistDcaJournal(nextEntries, { applyAutoSort: true });
+        resetJournalForm();
+        showToast(wasEditing ? t("jUpdatedToast") : t("jSavedToast"));
+      });
+    }
 
-    el("btBudgetInput").addEventListener("input", () => {
-      const v = parseFloat(el("btBudgetInput").value);
-      if (!Number.isNaN(v) && v >= 1) {
-        state.btBudget = v;
-        localStorage.setItem(STORAGE_BT_BUDGET_KEY, String(v));
-        runAndRenderBacktest();
-      }
-    });
+    const btnSortDate = el("btnSortJournalDate");
+    if (btnSortDate) btnSortDate.addEventListener("click", toggleSortJournalByDate);
+    const thJournalDate = el("thJournalDate");
+    if (thJournalDate) thJournalDate.addEventListener("click", toggleSortJournalByDate);
+
+    const btnCancel = el("btnJournalCancel");
+    if (btnCancel) btnCancel.addEventListener("click", resetJournalForm);
+
+    const btnFillToday = el("btnFillTodayBuy");
+    if (btnFillToday) btnFillToday.addEventListener("click", fillTodayPurchaseIntoForm);
+
+    const btnExportJ = el("btnExportJournalCsv");
+    if (btnExportJ) btnExportJ.addEventListener("click", exportJournalCsv);
+
+    const btnImportJ = el("btnImportJournalCsv");
+    const csvFileInput = el("journalCsvFile");
+    if (btnImportJ && csvFileInput) {
+      btnImportJ.addEventListener("click", () => csvFileInput.click());
+      csvFileInput.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importJournalCsvText(reader.result);
+        reader.readAsText(file);
+        csvFileInput.value = "";
+      });
+    }
+
+    const jTable = el("dcaJournalTable");
+    if (jTable) {
+      jTable.addEventListener("click", async (ev) => {
+        const upBtn = ev.target.closest("[data-j-up]");
+        if (upBtn) {
+          await moveJournalEntry(upBtn.getAttribute("data-j-up"), -1);
+          return;
+        }
+        const downBtn = ev.target.closest("[data-j-down]");
+        if (downBtn) {
+          await moveJournalEntry(downBtn.getAttribute("data-j-down"), 1);
+          return;
+        }
+        const editBtn = ev.target.closest("[data-j-edit]");
+        if (editBtn) {
+          startEditJournalEntry(editBtn.getAttribute("data-j-edit"));
+          return;
+        }
+        const delBtn = ev.target.closest("[data-j-del]");
+        if (delBtn) {
+          const id = delBtn.getAttribute("data-j-del");
+          if (state.editingJournalId === id) state.editingJournalId = null;
+          const remaining = state.journalEntries.filter((e) => e.id !== id);
+          await persistDcaJournal(remaining, { applyAutoSort: false });
+        }
+      });
+
+      let draggingRowId = null;
+      jTable.addEventListener("dragstart", (ev) => {
+        const tr = ev.target.closest("tr[data-j-row]");
+        if (!tr) return;
+        draggingRowId = tr.getAttribute("data-j-row");
+        tr.classList.add("journal-dragging");
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = "move";
+          ev.dataTransfer.setData("text/plain", draggingRowId);
+        }
+      });
+      jTable.addEventListener("dragover", (ev) => {
+        const tr = ev.target.closest("tr[data-j-row]");
+        if (!tr || !draggingRowId) return;
+        ev.preventDefault();
+        for (const r of jTable.querySelectorAll("tr.journal-drag-over")) r.classList.remove("journal-drag-over");
+        if (tr.getAttribute("data-j-row") !== draggingRowId) tr.classList.add("journal-drag-over");
+      });
+      jTable.addEventListener("dragleave", (ev) => {
+        const tr = ev.target.closest("tr[data-j-row]");
+        if (tr) tr.classList.remove("journal-drag-over");
+      });
+      jTable.addEventListener("drop", async (ev) => {
+        const tr = ev.target.closest("tr[data-j-row]");
+        if (!tr || !draggingRowId) return;
+        ev.preventDefault();
+        const targetId = tr.getAttribute("data-j-row");
+        for (const r of jTable.querySelectorAll("tr.journal-drag-over, tr.journal-dragging")) {
+          r.classList.remove("journal-drag-over", "journal-dragging");
+        }
+        const src = draggingRowId;
+        draggingRowId = null;
+        await reorderJournalByIds(src, targetId);
+      });
+      jTable.addEventListener("dragend", () => {
+        draggingRowId = null;
+        for (const r of jTable.querySelectorAll("tr.journal-drag-over, tr.journal-dragging")) {
+          r.classList.remove("journal-drag-over", "journal-dragging");
+        }
+      });
+    }
 
     el("btnCopyReport").addEventListener("click", async () => {
       const txt = el("textReportPre").textContent;
@@ -1984,33 +2308,6 @@
         btn.textContent = t("copied");
         setTimeout(() => { btn.textContent = t("btnCopy"); }, 1500);
       } catch (_) {}
-    });
-
-    const onMainRel = (rel) => {
-      const slice = getVisibleSlice();
-      if (!slice) return;
-      const idx = Math.round(slice.startIdx + rel * (slice.count - 1));
-      state.hoverIndex = Math.max(slice.startIdx, Math.min(slice.endIdx, idx));
-      drawCharts();
-    };
-    const onMainLeave = () => { state.hoverIndex = null; drawCharts(); };
-    bindChartPointer("priceRainbowCanvas", onMainRel, onMainLeave);
-    bindChartPointer("riskHistoryCanvas", onMainRel, onMainLeave);
-
-    bindChartPointer(
-      "backtestCanvas",
-      (rel) => {
-        if (!state.btResult) return;
-        const n = state.btResult.curveDates.length;
-        state.btHoverIdx = Math.max(0, Math.min(n - 1, Math.round(rel * (n - 1))));
-        drawBacktestChart();
-      },
-      () => { state.btHoverIdx = null; drawBacktestChart(); }
-    );
-
-    window.addEventListener("resize", () => {
-      drawCharts();
-      drawBacktestChart();
     });
   }
 
@@ -2023,5 +2320,7 @@
   applyStaticTranslations();
   initDialGeometry();
   bindEvents();
+  renderDcaJournal();
+  syncJournalFromServer();
   loadDashboard({ forceRefresh: false });
 })();

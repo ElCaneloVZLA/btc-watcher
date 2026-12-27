@@ -7,6 +7,7 @@ import os
 import ssl
 import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -771,34 +772,21 @@ def _normalize_nupl_scale(series: pd.Series) -> pd.Series:
     return series
 
 
-def fetch_onchain_metrics(
-    reference_date: pd.Timestamp,
-    client: HttpClient | None = None,
-    *,
-    bgeometrics_token: str | None = None,
-    max_stale_days: int = STH_MAX_STALE_DAYS,
-) -> OnChainMetricsResult:
-    """Obtiene series on-chain de Capa 2 (NUPL y STH Realized Price) con reglas estrictas de fallback."""
-    http = client or HttpClient()
-    ref_day = pd.Timestamp(reference_date).floor("D")
-    if ref_day.tzinfo is not None:
-        ref_day = ref_day.tz_localize(None)
-
-    # --- 1. Cadena de obtención para NUPL ---
+def _evaluate_bg_nupl_candidate(
+    raw_bg_nupl: pd.Series | None,
+    bg_exc: Exception | None,
+    ref_day: pd.Timestamp,
+    max_stale_days: int,
+) -> tuple[pd.Series, str, pd.Series | None, bool]:
+    """Evalúa frescura y profundidad histórica del NUPL obtenido desde BGeometrics."""
     nupl_series = pd.Series(dtype=float)
     nupl_source = "FALLBACK_DISABLED"
-    nupl_fallback_used = False
     bg_nupl: pd.Series | None = None
 
-    try:
-        candidate = _normalize_nupl_scale(
-            fetch_bgeometrics_metric(
-                http,
-                endpoint_slug="nupl",
-                candidate_keys=("nupl", "value", "v"),
-                api_token=bgeometrics_token,
-            )
-        )
+    if bg_exc is not None:
+        logger.warning("Fallo BGeometrics NUPL (%s); intentando derivación desde CoinMetrics CapMVRVCur...", bg_exc)
+    elif raw_bg_nupl is not None:
+        candidate = _normalize_nupl_scale(raw_bg_nupl)
         if not candidate.empty:
             lag_days = int((ref_day - candidate.index.max()).days)
             if lag_days <= max_stale_days:
@@ -818,19 +806,35 @@ def fetch_onchain_metrics(
                     max_stale_days,
                     candidate.index.max().strftime("%Y-%m-%d"),
                 )
-    except ProviderError as exc:
-        logger.warning("Fallo BGeometrics NUPL (%s); intentando derivación desde CoinMetrics CapMVRVCur...", exc)
 
-    # Si BGeometrics falló, está desfasado, o tiene historial corto (< 8 años), consultamos CoinMetrics
     needs_cm_nupl = nupl_series.empty or (
         bg_nupl is not None and (ref_day - bg_nupl.index.min()).days < 2_920
     )
-    if needs_cm_nupl:
-        try:
-            cm_nupl = _normalize_nupl_scale(fetch_coinmetrics_derived_nupl(http))
+    return nupl_series, nupl_source, bg_nupl, needs_cm_nupl
+
+
+def _finalize_onchain_metrics(
+    *,
+    ref_day: pd.Timestamp,
+    nupl_series: pd.Series,
+    nupl_source: str,
+    bg_nupl: pd.Series | None,
+    raw_cm_nupl: pd.Series | None,
+    cm_exc: Exception | None,
+    raw_sth: pd.Series | None,
+    sth_exc: Exception | None,
+    max_stale_days: int,
+) -> OnChainMetricsResult:
+    """Consolida reglas de fallback para NUPL y STH Realized Price a partir de las series descargadas."""
+    nupl_fallback_used = False
+
+    if cm_exc is not None:
+        logger.warning("Fallo fallback CoinMetrics CapMVRVCur (%s).", cm_exc)
+    elif raw_cm_nupl is not None:
+        cm_nupl = _normalize_nupl_scale(raw_cm_nupl)
+        if not cm_nupl.empty:
             cm_lag = int((ref_day - cm_nupl.index.max()).days)
             if bg_nupl is not None and not nupl_series.empty:
-                # BGeometrics está fresco pero corto: extendemos solo las fechas anteriores con CoinMetrics
                 early_cm = cm_nupl[cm_nupl.index < bg_nupl.index.min()]
                 if not early_cm.empty:
                     nupl_series = pd.concat([early_cm, bg_nupl]).sort_index()
@@ -850,8 +854,6 @@ def fetch_onchain_metrics(
                     cm_lag,
                     cm_nupl.index.max().strftime("%Y-%m-%d"),
                 )
-        except ProviderError as cm_exc:
-            logger.warning("Fallo fallback CoinMetrics CapMVRVCur (%s).", cm_exc)
 
     if nupl_series.empty:
         nupl_fallback_used = True
@@ -861,19 +863,17 @@ def fetch_onchain_metrics(
             "Activando nupl_fallback_used=True (reponderación 35/65, 20/65, 10/65)."
         )
 
-    # --- 2. Cadena de obtención para STH Realized Price ---
     sth_series = pd.Series(dtype=float)
     sth_source = "MM200"
     sth_fallback_used = True
 
-    try:
-        candidate_sth = fetch_bgeometrics_metric(
-            http,
-            endpoint_slug="sth-realized-price",
-            candidate_keys=("sthRealizedPrice", "sth_realized_price", "sth-realized-price", "value", "v"),
-            api_token=bgeometrics_token,
+    if sth_exc is not None:
+        logger.warning(
+            "No se obtuvo STH Realized Price (%s). Activando fallback local MM200 diaria (sth_fallback_used=True).",
+            sth_exc,
         )
-        candidate_sth = candidate_sth[candidate_sth > 0.0]
+    elif raw_sth is not None:
+        candidate_sth = raw_sth[raw_sth > 0.0]
         if not candidate_sth.empty:
             sth_lag = int((ref_day - candidate_sth.index.max()).days)
             if sth_lag <= max_stale_days:
@@ -894,11 +894,6 @@ def fetch_onchain_metrics(
                     max_stale_days,
                     candidate_sth.index.max().strftime("%Y-%m-%d"),
                 )
-    except ProviderError as sth_exc:
-        logger.warning(
-            "No se obtuvo STH Realized Price (%s). Activando fallback local MM200 diaria (sth_fallback_used=True).",
-            sth_exc,
-        )
 
     return OnChainMetricsResult(
         nupl_series=nupl_series,
@@ -908,3 +903,244 @@ def fetch_onchain_metrics(
         sth_source=sth_source,
         sth_fallback_used=sth_fallback_used,
     )
+
+
+def _unpack_optional_future(fut: Future[pd.Series]) -> tuple[pd.Series | None, Exception | None]:
+    try:
+        return fut.result(), None
+    except Exception as exc:
+        return None, exc
+
+
+def _fetch_bgeometrics_pair_single_lane(
+    *,
+    ref_day_hint: pd.Timestamp | None,
+    bgeometrics_token: str | None,
+    max_stale_days: int,
+) -> tuple[pd.Series | None, Exception | None, pd.Series | None, Exception | None]:
+    """Consulta BGeometrics en un único carril secuencial para evitar colisiones HTTP 429 por IP.
+
+    Sin token de pago usa `max_retries=1` y `timeout=5s` (fail-fast hacia CoinMetrics / MM200).
+    Si `sth-realized-price` ya viene con retraso > `max_stale_days` o devuelve 429 sin token,
+    omite la segunda llamada a `/nupl` para no saturar el host ni añadir latencia.
+    """
+    token = (bgeometrics_token if bgeometrics_token is not None else os.getenv("BGEOMETRICS_API_TOKEN", "")).strip()
+    bg_http = HttpClient(timeout=8 if token else 5, max_retries=2 if token else 1)
+
+    raw_sth: pd.Series | None = None
+    sth_exc: Exception | None = None
+    try:
+        raw_sth = fetch_bgeometrics_metric(
+            bg_http,
+            endpoint_slug="sth-realized-price",
+            candidate_keys=("sthRealizedPrice", "sth_realized_price", "sth-realized-price", "value", "v"),
+            api_token=bgeometrics_token,
+        )
+    except Exception as exc:
+        sth_exc = exc
+
+    # Si no hay token y el endpoint gratuito ya dio error/429 o viene retrasado (> max_stale_days),
+    # evitamos una segunda petición inútil al mismo host porque CoinMetrics ya corre en paralelo.
+    if not token:
+        if sth_exc is not None:
+            return None, sth_exc, None, sth_exc
+        if raw_sth is not None and not raw_sth.empty and ref_day_hint is not None:
+            hint_lag = int((ref_day_hint - raw_sth.index.max()).days)
+            if hint_lag > max_stale_days:
+                stale_note = ProviderError(
+                    f"Capa gratuita BGeometrics con desfase de {hint_lag}d (> {max_stale_days}d)"
+                )
+                return None, stale_note, raw_sth, None
+
+    raw_bg_nupl: pd.Series | None = None
+    bg_exc: Exception | None = None
+    try:
+        raw_bg_nupl = fetch_bgeometrics_metric(
+            bg_http,
+            endpoint_slug="nupl",
+            candidate_keys=("nupl", "value", "v"),
+            api_token=bgeometrics_token,
+        )
+    except Exception as exc:
+        bg_exc = exc
+
+    return raw_bg_nupl, bg_exc, raw_sth, sth_exc
+
+
+def fetch_onchain_metrics(
+    reference_date: pd.Timestamp,
+    client: HttpClient | None = None,
+    *,
+    bgeometrics_token: str | None = None,
+    max_stale_days: int = STH_MAX_STALE_DAYS,
+) -> OnChainMetricsResult:
+    """Obtiene series on-chain de Capa 2 (NUPL y STH Realized Price) con reglas estrictas de fallback."""
+    ref_day = pd.Timestamp(reference_date).floor("D")
+    if ref_day.tzinfo is not None:
+        ref_day = ref_day.tz_localize(None)
+
+    # Modo determinista secuencial cuando se inyecta un cliente/stub explícito (ej. tests unitarios)
+    if client is not None:
+        raw_bg_nupl: pd.Series | None = None
+        bg_exc: Exception | None = None
+        try:
+            raw_bg_nupl = fetch_bgeometrics_metric(
+                client,
+                endpoint_slug="nupl",
+                candidate_keys=("nupl", "value", "v"),
+                api_token=bgeometrics_token,
+            )
+        except ProviderError as exc:
+            bg_exc = exc
+
+        nupl_series, nupl_source, bg_nupl, needs_cm_nupl = _evaluate_bg_nupl_candidate(
+            raw_bg_nupl,
+            bg_exc,
+            ref_day,
+            max_stale_days,
+        )
+
+        raw_cm_nupl: pd.Series | None = None
+        cm_exc: Exception | None = None
+        if needs_cm_nupl:
+            try:
+                raw_cm_nupl = fetch_coinmetrics_derived_nupl(client)
+            except ProviderError as exc:
+                cm_exc = exc
+
+        raw_sth: pd.Series | None = None
+        sth_exc: Exception | None = None
+        try:
+            raw_sth = fetch_bgeometrics_metric(
+                client,
+                endpoint_slug="sth-realized-price",
+                candidate_keys=("sthRealizedPrice", "sth_realized_price", "sth-realized-price", "value", "v"),
+                api_token=bgeometrics_token,
+            )
+        except ProviderError as exc:
+            sth_exc = exc
+
+        return _finalize_onchain_metrics(
+            ref_day=ref_day,
+            nupl_series=nupl_series,
+            nupl_source=nupl_source,
+            bg_nupl=bg_nupl,
+            raw_cm_nupl=raw_cm_nupl,
+            cm_exc=cm_exc,
+            raw_sth=raw_sth,
+            sth_exc=sth_exc,
+            max_stale_days=max_stale_days,
+        )
+
+    # Modo paralelo en vivo: 1 carril para BGeometrics (sin 429) + 1 carril para CoinMetrics en simultáneo
+    executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="onchain")
+    try:
+        fut_bg = executor.submit(
+            lambda: _fetch_bgeometrics_pair_single_lane(
+                ref_day_hint=ref_day,
+                bgeometrics_token=bgeometrics_token,
+                max_stale_days=max_stale_days,
+            )
+        )
+        fut_cm_nupl = executor.submit(lambda: fetch_coinmetrics_derived_nupl(HttpClient()))
+
+        raw_bg_nupl, bg_exc, raw_sth, sth_exc = fut_bg.result()
+
+        nupl_series, nupl_source, bg_nupl, needs_cm_nupl = _evaluate_bg_nupl_candidate(
+            raw_bg_nupl,
+            bg_exc,
+            ref_day,
+            max_stale_days,
+        )
+
+        raw_cm_nupl, cm_exc = _unpack_optional_future(fut_cm_nupl) if needs_cm_nupl else (None, None)
+
+        return _finalize_onchain_metrics(
+            ref_day=ref_day,
+            nupl_series=nupl_series,
+            nupl_source=nupl_source,
+            bg_nupl=bg_nupl,
+            raw_cm_nupl=raw_cm_nupl,
+            cm_exc=cm_exc,
+            raw_sth=raw_sth,
+            sth_exc=sth_exc,
+            max_stale_days=max_stale_days,
+        )
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
+def fetch_market_inputs(
+    client: HttpClient | None = None,
+    *,
+    seed_path: Path = SEED_CSV_PATH,
+    persist_seed: bool = True,
+    bgeometrics_token: str | None = None,
+    max_stale_days: int = STH_MAX_STALE_DAYS,
+) -> tuple[PriceHistoryResult, BlockHeightResult, OnChainMetricsResult]:
+    """Obtiene simultáneamente Capa 1 (OHLCV + altura de bloque) y Capa 2 (NUPL + STH) en paralelo."""
+    if client is not None:
+        price_res = fetch_unified_price_history(client, seed_path=seed_path, persist_seed=persist_seed)
+        latest_date = price_res.df["date"].max()
+        block_res = fetch_block_height(client)
+        onchain_res = fetch_onchain_metrics(
+            latest_date,
+            client,
+            bgeometrics_token=bgeometrics_token,
+            max_stale_days=max_stale_days,
+        )
+        return price_res, block_res, onchain_res
+
+    t0 = time.perf_counter()
+    utc_today_hint = pd.Timestamp(datetime.now(timezone.utc)).floor("D").tz_localize(None)
+    executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="btc-provider")
+    try:
+        fut_price = executor.submit(
+            lambda: fetch_unified_price_history(
+                HttpClient(),
+                seed_path=seed_path,
+                persist_seed=persist_seed,
+            )
+        )
+        fut_block = executor.submit(lambda: fetch_block_height(HttpClient()))
+        fut_bg = executor.submit(
+            lambda: _fetch_bgeometrics_pair_single_lane(
+                ref_day_hint=utc_today_hint,
+                bgeometrics_token=bgeometrics_token,
+                max_stale_days=max_stale_days,
+            )
+        )
+        fut_cm_nupl = executor.submit(lambda: fetch_coinmetrics_derived_nupl(HttpClient()))
+
+        price_res = fut_price.result()
+        block_res = fut_block.result()
+
+        ref_day = pd.Timestamp(price_res.df["date"].max()).floor("D")
+        if ref_day.tzinfo is not None:
+            ref_day = ref_day.tz_localize(None)
+
+        raw_bg_nupl, bg_exc, raw_sth, sth_exc = fut_bg.result()
+
+        nupl_series, nupl_source, bg_nupl, needs_cm_nupl = _evaluate_bg_nupl_candidate(
+            raw_bg_nupl,
+            bg_exc,
+            ref_day,
+            max_stale_days,
+        )
+        raw_cm_nupl, cm_exc = _unpack_optional_future(fut_cm_nupl) if needs_cm_nupl else (None, None)
+
+        onchain_res = _finalize_onchain_metrics(
+            ref_day=ref_day,
+            nupl_series=nupl_series,
+            nupl_source=nupl_source,
+            bg_nupl=bg_nupl,
+            raw_cm_nupl=raw_cm_nupl,
+            cm_exc=cm_exc,
+            raw_sth=raw_sth,
+            sth_exc=sth_exc,
+            max_stale_days=max_stale_days,
+        )
+        logger.info("Descarga paralela de Capa 1 + Capa 2 completada en %.2fs.", time.perf_counter() - t0)
+        return price_res, block_res, onchain_res
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)

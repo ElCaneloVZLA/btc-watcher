@@ -99,22 +99,22 @@
         <div class="telemetry-strip">
           <div class="strip-item">
             <div class="strip-num" id="btcPriceUsd">--</div>
-            <div class="strip-label"><span class="dot dot-btc"></span><span data-i18n="lblSpot">Precio spot · USD</span></div>
+            <div class="strip-label"><span class="dot dot-btc"></span><span data-i18n="lblSpot">Precio actual</span></div>
           </div>
 
           <div class="strip-item">
             <div class="strip-num" id="heroFairValue">--</div>
-            <div class="strip-label"><span class="dot dot-neutral"></span><span data-i18n="lblFair">Valor justo · OLS</span></div>
+            <div class="strip-label"><span class="dot dot-neutral"></span><span data-i18n="lblFair">Precio justo histórico</span></div>
           </div>
 
           <div class="strip-item">
-            <div class="strip-num"><span id="dispersionNum">--</span><small> pts</small></div>
-            <div class="strip-label"><span class="dot" id="agreementDot"></span><span id="agreementBadge">Consenso</span></div>
+            <div class="strip-num"><span id="dispersionNum">--</span></div>
+            <div class="strip-label"><span class="dot" id="agreementDot"></span><span id="agreementBadge">Certeza del puntaje</span></div>
           </div>
 
           <div class="strip-item">
             <div class="strip-num" id="vetoShortState">--</div>
-            <div class="strip-label"><span class="dot" id="vetoDot"></span><span data-i18n="lblVeto">Veto 2 domingos</span></div>
+            <div class="strip-label"><span class="dot" id="vetoDot"></span><span data-i18n="lblVeto">Tendencia semanal</span></div>
           </div>
         </div>
       </article>
@@ -127,6 +127,21 @@
             <button type="button" class="seg-tab" data-mode="periodic" data-i18n="tabPeriodic">Ahorro mensual</button>
           </div>
           <span class="subtle-tag" id="dcaMultBadge">--</span>
+        </div>
+
+        <!-- Fecha compartida de ejecución DCA (sincronizada con Capital hoy / Comprar hoy) -->
+        <div class="dca-date-box">
+          <div class="dca-date-head">
+            <label for="dcaDateInput" class="field-label" data-i18n="lblDcaDate">Fecha de compra DCA</label>
+            <span class="dca-date-status">
+              <span class="dot" id="dcaDateStatusDot"></span>
+              <span id="dcaDateStatusText">—</span>
+            </span>
+          </div>
+          <div class="minimal-input-wrap dca-date-wrap">
+            <input type="date" id="dcaDateInput" aria-label="Fecha de compra DCA" />
+            <button type="button" class="action-btn" id="btnDcaToday" data-i18n="btnToday">Hoy</button>
+          </div>
         </div>
 
         <!-- Modo 1: Capital disponible hoy -->
@@ -151,7 +166,7 @@
 
           <div class="allocation-pair">
             <div class="alloc-cell">
-              <span class="alloc-label"><span data-i18n="lblBuyNow">Comprar hoy</span> · <span id="capBuyPct">--%</span></span>
+              <span class="alloc-label"><span id="capBuyLabel" data-i18n="lblBuyNow">Comprar hoy</span> · <span id="capBuyPct">--%</span></span>
               <div class="alloc-value" id="capBuyUsd">$--</div>
               <span class="alloc-note" id="capBuySub">Entrada inmediata</span>
             </div>
@@ -181,10 +196,16 @@
             </div>
           </div>
 
+          <div class="verdict-line">
+            <span class="dot" id="periodicDateDot"></span>
+            <span class="verdict-text" id="periodicDateVerdict">—</span>
+          </div>
+
           <div class="periodic-readout">
-            <span class="alloc-label" data-i18n="lblSuggested">Monto sugerido para este tramo</span>
+            <span class="alloc-label" id="dcaSuggestedLabel" data-i18n="lblSuggested">Monto sugerido para esta compra</span>
             <div class="alloc-value" id="dcaAmountUsd">$--</div>
             <span class="alloc-note" id="dcaActionText">—</span>
+            <span class="alloc-note" id="dcaNextDateNote">—</span>
           </div>
 
           <div id="operationalAlerts" class="quiet-notes-list"></div>
@@ -195,14 +216,14 @@
     <!-- Telemetría en vivo: Los 4 Sensores -->
     <section class="section-group">
       <div class="section-bar">
-        <h2 data-i18n="sensorsTitle">Sensores del modelo</h2>
+        <h2 data-i18n="sensorsTitle">Por qué marca este nivel hoy (los 4 indicadores)</h2>
         <span class="meta-code" id="historyCoverageHint">—</span>
       </div>
 
       <div class="telemetry-grid">
         <article class="surface-card sensor-tile">
           <div class="tile-head">
-            <span class="tile-title"><span class="dot" id="dotPowerLaw"></span>Power Law · Rainbow</span>
+            <span class="tile-title"><span class="dot" id="dotPowerLaw"></span><span data-i18n="tPowerLaw">Valor de largo plazo</span></span>
             <span class="tile-weight" id="wPowerLaw">35%</span>
           </div>
           <div class="tile-hero">
@@ -210,15 +231,15 @@
           </div>
           <div class="hairline-meter"><div class="hairline-meter-fill" id="barPowerLaw"></div></div>
           <div class="tile-meta-list">
-            <div><span data-i18n="mBand">Banda</span><strong id="pRainbowBand">—</strong></div>
-            <div><span data-i18n="mDev">Desviación</span><strong id="pDistFair">--%</strong></div>
-            <div><span data-i18n="mRes">Residuo</span><strong id="pZSigma">--σ</strong></div>
+            <div><span data-i18n="mBand">Zona actual</span><strong id="pRainbowBand">—</strong></div>
+            <div><span data-i18n="mDev">Precio justo hoy</span><strong id="pZSigma">$--</strong></div>
+            <div><span data-i18n="mRes">Diferencia</span><strong id="pDistFair">--</strong></div>
           </div>
         </article>
 
         <article class="surface-card sensor-tile">
           <div class="tile-head">
-            <span class="tile-title"><span class="dot" id="dotNupl"></span><span data-i18n="tNupl">NUPL · Red on-chain</span></span>
+            <span class="tile-title"><span class="dot" id="dotNupl"></span><span data-i18n="tNupl">Ganancias de los hodlers</span></span>
             <span class="tile-weight" id="wNupl">35%</span>
           </div>
           <div class="tile-hero">
@@ -226,15 +247,15 @@
           </div>
           <div class="hairline-meter"><div class="hairline-meter-fill" id="barNupl"></div></div>
           <div class="tile-meta-list">
-            <div><span data-i18n="mNupl">NUPL neto</span><strong id="pNuplPct">--%</strong></div>
-            <div><span data-i18n="mRead">Lectura</span><strong id="pNuplZone">—</strong></div>
-            <div><span data-i18n="mSource">Fuente</span><strong id="pNuplSource">—</strong></div>
+            <div><span data-i18n="mNupl">Balance promedio</span><strong id="pNuplPct">--</strong></div>
+            <div><span data-i18n="mRead">Sentimiento</span><strong id="pNuplZone">—</strong></div>
+            <div><span data-i18n="mSource">Riesgo de ventas</span><strong id="pNuplSource">—</strong></div>
           </div>
         </article>
 
         <article class="surface-card sensor-tile">
           <div class="tile-head">
-            <span class="tile-title"><span class="dot" id="dotMomentum"></span>Momentum · <span id="pMomSourceChip">MM200</span></span>
+            <span class="tile-title"><span class="dot" id="dotMomentum"></span><span data-i18n="tMom">Precio vs últimos meses</span><span id="pMomSourceChip" class="hidden"></span></span>
             <span class="tile-weight" id="wMomentum">20%</span>
           </div>
           <div class="tile-hero">
@@ -242,15 +263,15 @@
           </div>
           <div class="hairline-meter"><div class="hairline-meter-fill" id="barMomentum"></div></div>
           <div class="tile-meta-list">
-            <div><span data-i18n="mRef">Referencia</span><strong id="pMomRefUsd">$--</strong></div>
-            <div><span data-i18n="mDist">Distancia</span><strong id="pMomDistPct">--%</strong></div>
-            <div><span data-i18n="mSeries">Serie</span><strong id="pMomSourceFull">—</strong></div>
+            <div><span data-i18n="mRef" id="pMomRefLabel">Promedio 200 días</span><strong id="pMomRefUsd">$--</strong></div>
+            <div><span data-i18n="mDist">Posición hoy</span><strong id="pMomDistPct">--</strong></div>
+            <div><span data-i18n="mSeries">Temperatura</span><strong id="pMomSourceFull">—</strong></div>
           </div>
         </article>
 
         <article class="surface-card sensor-tile">
           <div class="tile-head">
-            <span class="tile-title"><span class="dot" id="dotSpiral"></span><span data-i18n="tSpiral">Ciclo Halving</span> · <span id="heroBlockHeight">#--</span></span>
+            <span class="tile-title"><span class="dot" id="dotSpiral"></span><span data-i18n="tSpiral">Ciclo del Halving (4 años)</span><span id="heroBlockHeight" class="hidden"></span></span>
             <span class="tile-weight" id="wSpiral">10%</span>
           </div>
           <div class="tile-hero">
@@ -258,161 +279,113 @@
           </div>
           <div class="hairline-meter"><div class="hairline-meter-fill" id="barSpiral"></div></div>
           <div class="tile-meta-list">
-            <div><span data-i18n="mProg">Progreso</span><strong id="pCyclePctChip">--%</strong></div>
-            <div><span data-i18n="mEpoch">Época</span><strong id="pEpochDays">—</strong></div>
-            <div><span data-i18n="mNext">Restante</span><strong id="pNextHalvingDays">—</strong></div>
+            <div><span data-i18n="mProg">Etapa actual</span><strong id="pCyclePctChip">--</strong></div>
+            <div><span data-i18n="mEpoch">Último recorte</span><strong id="pEpochDays">—</strong></div>
+            <div><span data-i18n="mNext">Próximo recorte</span><strong id="pNextHalvingDays">—</strong></div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Gráficos Minimalistas -->
-    <section class="surface-card charts-panel">
+    <!-- Bitácora personal privada de compras DCA -->
+    <section class="surface-card dca-journal-panel" id="dcaJournalSection">
       <div class="charts-header">
         <div>
-          <h2 data-i18n="chartsTitle">Historial causal de valoración y riesgo</h2>
-          <p class="quiet-sub" data-i18n="chartsSub">Cálculo punto a punto sin sesgo de futuro</p>
+          <h2 data-i18n="jTitle">Mi bitácora de compras DCA</h2>
+          <p class="quiet-sub" data-i18n="jSub">Registra compras pasadas o actualiza tu historial real · guardado solo en tu PC</p>
         </div>
-
-        <div class="charts-controls">
-          <div class="segmented-capsule" id="rangeSelector" role="group" aria-label="Rango temporal">
-            <button type="button" class="seg-tab" data-days="365" data-i18n="r1y">1A</button>
-            <button type="button" class="seg-tab" data-days="1095" data-i18n="r3y">3A</button>
-            <button type="button" class="seg-tab active" data-days="2920" data-i18n="r8y">8A</button>
-            <button type="button" class="seg-tab" data-days="0" data-i18n="rAll">Todo</button>
-          </div>
-
-          <div class="segmented-capsule" id="scaleSelector" role="group" aria-label="Escala">
-            <button type="button" class="seg-tab active" data-scale="log">Log</button>
-            <button type="button" class="seg-tab" data-scale="linear" data-i18n="scLin">Lineal</button>
-          </div>
+        <div class="journal-actions">
+          <button type="button" class="pill-action pill-small" id="btnSortJournalDate" data-i18n="jSortDate">Ordenar por fecha ↓</button>
+          <button type="button" class="pill-action pill-small" id="btnFillTodayBuy" data-i18n="jFillToday">Usar compra de hoy</button>
+          <button type="button" class="pill-action pill-small" id="btnImportJournalCsv" data-i18n="jImport">Importar CSV</button>
+          <button type="button" class="pill-action pill-small" id="btnExportJournalCsv" data-i18n="jExport">Exportar CSV</button>
+          <input type="file" id="journalCsvFile" accept=".csv,text/csv" class="hidden" />
         </div>
       </div>
 
-      <div class="minimal-legend">
-        <span><i class="swatch" style="background:#fafafa"></i><span data-i18n="legBtc">Precio BTC</span></span>
-        <span><i class="swatch" style="background:#f7931a"></i><span data-i18n="legFair">Valor justo OLS</span></span>
-        <span><i class="swatch swatch-dashed"></i><span data-i18n="legRef">Referencia 200d / STH</span></span>
-        <span><i class="swatch" style="background:#ef4444"></i><span data-i18n="legTop">Banda superior (+1.6σ)</span></span>
-        <span><i class="swatch" style="background:#22c55e"></i><span data-i18n="legBot">Banda inferior (-1.5σ)</span></span>
-      </div>
-
-      <div class="canvas-frame price-frame">
-        <canvas id="priceRainbowCanvas"></canvas>
-        <div id="priceTooltip" class="minimal-tooltip hidden"></div>
-      </div>
-
-      <div class="subchart-bar">
-        <span class="meta-label" data-i18n="subChartLbl">Score compuesto (0–100) · Umbrales 20 y 70</span>
-        <label class="toggle-check">
-          <input type="checkbox" id="chkShowSubscores" />
-          <span data-i18n="chk4">Ver 4 sensores</span>
-        </label>
-      </div>
-
-      <div class="canvas-frame risk-frame">
-        <canvas id="riskHistoryCanvas"></canvas>
-        <div id="riskTooltip" class="minimal-tooltip hidden"></div>
-      </div>
-    </section>
-
-    <!-- Simulador Backtest Causal (Minimalista) -->
-    <section class="surface-card backtest-panel" id="backtestSection">
-      <div class="bt-head-row">
-        <div>
-          <h2 data-i18n="btTitle">Simulador causal: BTC Watcher vs. DCA fijo</h2>
-          <p class="quiet-sub" data-i18n="btSub">Mismo presupuesto mensual acumulado · Modelo autofinanciado con reserva de efectivo y cero datos futuros</p>
+      <div class="journal-kpis">
+        <div class="strip-item">
+          <div class="strip-num" id="jTotalInvested">$0</div>
+          <div class="strip-label"><span class="dot dot-neutral"></span><span data-i18n="jKpiInvested">Total invertido</span></div>
         </div>
-        <span class="meta-code" data-i18n="btHonest">Anti-retrofitting · Presupuesto idéntico</span>
+        <div class="strip-item">
+          <div class="strip-num" id="jTotalBtc">0.00000 BTC</div>
+          <div class="strip-label"><span class="dot dot-btc"></span><span data-i18n="jKpiBtc">BTC acumulado</span></div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-num" id="jAvgPrice">--</div>
+          <div class="strip-label"><span class="dot dot-neutral"></span><span data-i18n="jKpiAvg">Precio promedio</span></div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-num"><span id="jCurrentVal">$0</span> <span class="journal-pnl" id="jPnlPct"></span></div>
+          <div class="strip-label"><span class="dot" id="jPnlDot"></span><span data-i18n="jKpiVal">Valor actual</span></div>
+        </div>
       </div>
 
-      <div class="bt-controls-row">
-        <div class="bt-ctrl-group">
-          <span class="meta-label" data-i18n="btFrom">Desde</span>
-          <div class="segmented-capsule" id="btStartSelector" role="group">
-            <button type="button" class="seg-tab" data-start="2014-01-01">2014</button>
-            <button type="button" class="seg-tab" data-start="2017-01-01">2017</button>
-            <button type="button" class="seg-tab active" data-start="2020-01-01">2020</button>
-            <button type="button" class="seg-tab" data-start="2021-11-01" data-i18n="btPeak">2021 Techo</button>
-            <button type="button" class="seg-tab" data-start="2022-01-01">2022</button>
-            <button type="button" class="seg-tab" data-start="4Y" data-i18n="bt4y">4A</button>
+      <form id="journalForm" class="journal-form" autocomplete="off">
+        <div class="j-field">
+          <label for="journalDateInput" class="field-label" data-i18n="jDate">Fecha</label>
+          <div class="minimal-input-wrap dca-date-wrap">
+            <input type="date" id="journalDateInput" required />
           </div>
         </div>
 
-        <div class="bt-ctrl-group">
-          <span class="meta-label" data-i18n="btStrat">Estrategia</span>
-          <div class="segmented-capsule" id="btModeSelector" role="group">
-            <button type="button" class="seg-tab active" data-mode="accumulate" data-i18n="btAcc">Solo compras</button>
-            <button type="button" class="seg-tab" data-mode="full_cycle" data-i18n="btFull">Ciclo completo (≥70)</button>
-          </div>
-        </div>
-
-        <div class="bt-ctrl-group">
-          <label for="btBudgetInput" class="meta-label" data-i18n="btBudget">Mensual</label>
-          <div class="minimal-input-wrap bt-budget-wrap">
+        <div class="j-field">
+          <label for="journalUsdInput" class="field-label" data-i18n="jUsd">Invertido (USD)</label>
+          <div class="minimal-input-wrap">
             <span class="unit-prefix">$</span>
-            <input type="number" id="btBudgetInput" min="10" step="50" value="100" />
+            <input type="number" id="journalUsdInput" min="0.01" step="any" placeholder="200" required />
           </div>
         </div>
+
+        <div class="j-field">
+          <label for="journalPriceInput" class="field-label" data-i18n="jPrice">Precio BTC (USD)</label>
+          <div class="minimal-input-wrap">
+            <span class="unit-prefix">$</span>
+            <input type="number" id="journalPriceInput" min="0.01" step="any" placeholder="50000" required />
+          </div>
+        </div>
+
+        <div class="j-field j-field-note">
+          <label for="journalNoteInput" class="field-label" data-i18n="jNote">Nota (opcional)</label>
+          <div class="minimal-input-wrap">
+            <input type="text" id="journalNoteInput" maxlength="120" placeholder="Ej: Compra mensual / Binance" />
+          </div>
+        </div>
+
+        <div class="j-submit-wrap">
+          <button type="submit" class="action-btn j-btn-primary" id="btnJournalSave" data-i18n="jAddBtn">Agregar compra</button>
+          <button type="button" class="pill-action pill-small hidden" id="btnJournalCancel" data-i18n="jCancelBtn">Cancelar</button>
+        </div>
+      </form>
+
+      <div class="journal-meta-bar">
+        <span class="quiet-sub" id="journalBtcPreview">—</span>
+        <span class="meta-code" id="journalCountLabel">0 compras</span>
       </div>
 
-      <div class="bt-kpi-strip">
-        <div class="bt-kpi-cell">
-          <div class="bt-kpi-head">
-            <span class="meta-label" data-i18n="btVal">Valor final · BTC + caja</span>
-            <span class="bt-delta" id="btValAdvBadge">--</span>
-          </div>
-          <div class="bt-kpi-num" id="btWatcherVal">$--</div>
-          <div class="bt-kpi-sub" id="btFixedVal">DCA fijo: $--</div>
-        </div>
-
-        <div class="bt-kpi-cell">
-          <div class="bt-kpi-head">
-            <span class="meta-label" data-i18n="btBtc">BTC acumulado</span>
-            <span class="bt-delta" id="btBtcAdvBadge">--</span>
-          </div>
-          <div class="bt-kpi-num" id="btWatcherBtc">-- BTC</div>
-          <div class="bt-kpi-sub" id="btFixedBtc">DCA fijo: -- BTC</div>
-        </div>
-
-        <div class="bt-kpi-cell">
-          <div class="bt-kpi-head">
-            <span class="meta-label" data-i18n="btAvg">Precio promedio</span>
-            <span class="bt-delta" id="btAvgAdvBadge">--</span>
-          </div>
-          <div class="bt-kpi-num" id="btWatcherAvg">$--</div>
-          <div class="bt-kpi-sub" id="btFixedAvg">DCA fijo: $--</div>
-        </div>
-
-        <div class="bt-kpi-cell">
-          <div class="bt-kpi-head">
-            <span class="meta-label" data-i18n="btDd">Drawdown máximo</span>
-            <span class="bt-delta" id="btDdAdvBadge">--</span>
-          </div>
-          <div class="bt-kpi-num" id="btWatcherDd">--%</div>
-          <div class="bt-kpi-sub" id="btFixedDd">DCA fijo: --%</div>
-        </div>
+      <div class="table-scroll journal-scroll">
+        <table class="minimal-table" id="dcaJournalTable">
+          <thead>
+            <tr>
+              <th id="thJournalDate" class="sortable-th" title="Clic para ordenar por fecha"><span data-i18n="jDate">Fecha</span> <span id="jDateSortIndicator">↓</span></th>
+              <th data-i18n="jUsd">Invertido</th>
+              <th data-i18n="jPrice">Precio BTC</th>
+              <th>BTC</th>
+              <th data-i18n="jNoteCol">Nota</th>
+              <th class="col-actions" data-i18n="jActions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
-
-      <div class="minimal-legend">
-        <span><i class="swatch" style="background:#f7931a"></i><span data-i18n="btLegW">BTC Watcher dinámico</span></span>
-        <span><i class="swatch" style="background:#a1a1aa"></i><span data-i18n="btLegF">DCA fijo (ciego)</span></span>
-        <span><i class="swatch swatch-dashed"></i><span data-i18n="btLegB">Presupuesto acumulado</span></span>
-      </div>
-
-      <div class="canvas-frame bt-frame">
-        <canvas id="backtestCanvas"></canvas>
-        <div id="backtestTooltip" class="minimal-tooltip hidden"></div>
-      </div>
-
-      <div class="bt-footnote" id="btFootnote">—</div>
     </section>
 
     <!-- Sección Inferior: Matriz de Reglas + Reloj de Ciclo | Registro Local -->
     <section class="bottom-stage">
       <article class="surface-card">
         <div class="section-bar compact-bar">
-          <h3 id="masterTableTitle">Matriz de asignación por zona de riesgo</h3>
+          <h3 id="masterTableTitle">Zonas de riesgo y decisión</h3>
         </div>
         <div class="table-scroll">
           <table class="minimal-table" id="dcaBandsTable">
@@ -421,8 +394,6 @@
                 <th>Riesgo</th>
                 <th>Fase</th>
                 <th>Decisión</th>
-                <th>Comprar hoy</th>
-                <th>Reserva</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -449,13 +420,7 @@
 
       <article class="surface-card">
         <div class="section-bar compact-bar">
-          <h3 data-i18n="briefTitle">Resumen técnico</h3>
-          <button type="button" class="pill-action pill-small" id="btnCopyReport" data-i18n="btnCopy">Copiar</button>
-        </div>
-        <pre class="minimal-pre" id="textReportPre">Cargando...</pre>
-
-        <div class="section-bar compact-bar log-bar">
-          <h3 data-i18n="logTitle">Historial auditable · history_v1.csv</h3>
+          <h3 data-i18n="logTitle">Registro diario del mercado</h3>
           <span class="meta-code" id="localLogCount">0 filas</span>
         </div>
         <div class="table-scroll log-scroll">
@@ -466,12 +431,22 @@
                 <th data-i18n="cPrice">Precio</th>
                 <th data-i18n="cRisk">Riesgo</th>
                 <th data-i18n="cPhase">Fase</th>
-                <th data-i18n="cTranche">Tramo</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
+
+        <details class="tech-drawer">
+          <summary data-i18n="briefToggle">Ver desglose técnico avanzado</summary>
+          <div class="tech-drawer-body">
+            <div class="section-bar compact-bar">
+              <span class="meta-label" data-i18n="briefTitle">Ficha técnica completa</span>
+              <button type="button" class="pill-action pill-small" id="btnCopyReport" data-i18n="btnCopy">Copiar</button>
+            </div>
+            <pre class="minimal-pre" id="textReportPre">Cargando...</pre>
+          </div>
+        </details>
       </article>
     </section>
 

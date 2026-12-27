@@ -263,7 +263,7 @@ def build_capital_deployment_plan(
         holder_note = "Si ya tienes BTC: zona de desriesgue fuerte (retirar 15% a 25% por tramo)."
 
     if divergence_cut:
-        guidance += " (Entrada de hoy reducida a la mitad por desacuerdo > 35 pts entre sensores)."
+        guidance += " (Entrada de hoy reducida a la mitad por desacuerdo > 35 pts entre indicadores)."
 
     return CapitalDeploymentResult(
         band_key=band.key,

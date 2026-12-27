@@ -2,7 +2,7 @@
 
 [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-Auto--Updated_Daily-f59e0b?style=for-the-badge)](https://elcanelovzla.github.io/btc-watcher/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3b82f6?style=for-the-badge)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-41%2F41_Passing-22c55e?style=for-the-badge)](#running-tests)
+[![Tests](https://img.shields.io/badge/Tests-43%2F43_Passing-22c55e?style=for-the-badge)](#running-tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](./LICENSE)
 
 An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain Bitcoin risk monitor (`0–100`), interactive capital-deployment advisor, and self-funded DCA backtester. Auto-updates daily for **$0/month** on GitHub Pages — or runs **100% locally** on your machine with zero paid API keys.
@@ -50,12 +50,15 @@ $$\text{Score}_t = \big(0.50 \cdot P_{\text{exp}}(\le t) + 0.50 \cdot P_{8\text{
 
 ## 🚀 Key Features in the Live Dashboard & PWA
 
-1. **Two Real-World Decision Modes (`0 ms` client-side recalculation):**
-   - **💡 "I have \$X today" (Lump-Sum Deployment):** Never asks for money you don't have — gives a clear `YES / NO` verdict and splits your exact capital (`100%`) into **Buy Today** vs. **Weekly Reserve Tranches**.
+1. **Two Real-World Decision Modes + Synchronized DCA Date (`0 ms` client-side recalculation):**
+   - **💡 "Capital Today" (Lump-Sum Deployment):** Never asks for money you don't have — gives a clear `YES / NO` verdict and splits your exact capital (`100%`) into **Buy Today** vs. **Weekly Reserve Tranches** anchored to your chosen DCA purchase date.
    - **📅 "Monthly DCA":** Applies dynamic multipliers (`2.5x`, `1.5x`, `1.0x`, `0.0x`), pausing in hot zones (`≥ 55`) to build dry powder for crashes (`< 35`).
-2. **Causal Backtest Simulator (BTC Watcher vs. Blind Fixed DCA):**
-   - Compares both strategies under the **exact same total monthly budget** (self-funded cash-reserve model — zero infinite-wallet cheating) across any cycle (`2014`, `2017`, `2020`, `2021 Peak`, `2022`, `4Y`).
-   - Supports **Accumulate Only** and **Full Cycle (+ Profit-Taking ≥ 70)** modes with side-by-side ROI, BTC stacked, average entry discount, max drawdown, and interactive equity curve.
+2. **Private DCA Purchase Journal (100% Local / Browser-Only):**
+   - Log past or current BTC purchases (auto-fills historical spot price for any date since 2011), edit, drag-reorder, sort by date, and import/export CSV with live **Total Invested, BTC Stacked, Average Cost, and P&L**.
+   - Persisted privately on your PC in `data/my_dca_purchases.json` (gitignored — never uploaded) or strictly in your own browser's `localStorage` on GitHub Pages.
+3. **Instant Startup (`< 0.2 s`) + Parallel SWR Refresh:** Pre-loads `data/dashboard_snapshot.json` on launch so there are zero blank `--` screens, then refreshes all public market/on-chain feeds in parallel in the background.
+4. **Causal DCA Backtest Engine (`src/backtest.py`):**
+   - Strictly causal Python backtester comparing **BTC Watcher** vs. **Blind Fixed DCA** under the **exact same total monthly budget** (self-funded cash-reserve model — zero infinite-wallet cheating) in both **Accumulate Only** and **Full Cycle (+ Profit-Taking ≥ 70)** modes:
 
    | Start Period (`$100/mo` equal budget) | Blind Fixed DCA (Value / Max DD) | BTC Watcher Accumulate (Value / Max DD) | BTC Watcher Full Cycle (Value / Max DD) |
    | :--- | :---: | :---: | :---: |
@@ -63,10 +66,10 @@ $$\text{Score}_t = \big(0.50 \cdot P_{\text{exp}}(\le t) + 0.50 \cdot P_{8\text{
    | **2022 Bear (`2022-01` → `2026-12`)** | `$6,844` (`+14.1%` / `-60.0%` DD) | **`$7,995`** (`+33.2%` / `-49.3%` DD) | **`$9,032`** (`+50.5%` / **`-37.0%` DD**) |
    | **2020 Pre-Halving (`2020-01` → `2026-12`)** | `$14,227` (`+69.4%` / `-70.1%` DD) | **`$14,504`** (`+72.7%` / `-54.5%` DD) | **`$15,453`** (`+84.0%` / **`-47.4%` DD**) |
 
-   *(Strictly causal out-of-sample simulation with zero look-ahead bias; early pre-2017 parabolic bull entries favor blind DCA on raw upside while BTC Watcher cuts peak-to-trough drawdown significantly. Test every date live in the dashboard.)*
-3. **1-Click X / Twitter Share Card (`1200×675 PNG`):** Generates an HD visual snapshot of today's gauge, 4 pillar scores, spot vs. fair value, and verdict directly in the browser.
-4. **Bilingual `ES / EN` + Mobile PWA:** Full Spanish/English toggle, touch-scrubbable Canvas charts, installable on iPhone/Android, and daily GitHub Actions auto-publishing to `docs/`.
-5. **Immutable Audit Log (`data/history_v1.csv`):** Append-only daily snapshot record exportable as CSV in one click.
+   *(Strictly causal out-of-sample simulation with zero look-ahead bias; early pre-2017 parabolic bull entries favor blind DCA on raw upside while BTC Watcher cuts peak-to-trough drawdown significantly.)*
+5. **1-Click X / Twitter Share Card (`1200×675 PNG`):** Generates an HD visual snapshot of today's 240° open dial, 4 indicator scores, spot vs. fair value, and verdict directly in the browser.
+6. **Bilingual `ES / EN` + Mobile PWA (`Satoshi` minimalist UI):** Full Spanish/English toggle, distraction-free dark interface, installable on iPhone/Android, and daily GitHub Actions auto-publishing to `docs/`.
+7. **Immutable Market Audit Log (`data/history_v1.csv`):** Append-only daily snapshot record exportable as CSV in one click, plus a collapsible **Advanced Technical Breakdown** drawer.
 
 ---
 
@@ -89,9 +92,11 @@ btc-watcher/
 ├── docs/                      # Auto-exported live static dashboard served by GitHub Pages
 ├── data/
 │   ├── btc_seed_2011_2017.csv # Public early BTC OHLCV seed (2010–2017) for reproducibility
-│   ├── history_v1.csv         # Daily append-only audit log
-│   └── state.json             # Alert hysteresis state
-├── tests/                     # 41 unit & integration tests (causality, fallbacks, backtest, export)
+│   ├── dashboard_snapshot.json # Pre-seeded snapshot for instant (<0.1s) local startup + background SWR
+│   ├── history_v1.csv         # Daily append-only market audit log
+│   ├── state.json             # Alert hysteresis state
+│   └── my_dca_purchases.json  # Private user DCA journal (gitignored, local-only)
+├── tests/                     # 43 unit & integration tests (causality, fallbacks, SWR cache, journal, export)
 ├── .github/workflows/
 │   ├── ci.yml                 # Automated pytest CI (Python 3.11 & 3.12)
 │   └── btc_watcher.yml        # Daily 00:15 UTC pipeline + GitHub Pages refresh
@@ -151,13 +156,13 @@ Copy `.env.example` to `.env` if you want to customize:
 pytest -v
 ```
 
-Verifies **41/41** unit and integration checks:
+Verifies **43/43** unit and integration checks:
 - Expanding Power Law OLS exact parity against `numpy.polyfit` with strict **zero look-ahead** verification.
 - Anti-retrofitting 50/50 expanding + 8-year rolling percentile normalization.
 - All 7 Rainbow bands, 6 Risk bands, high-divergence 50% buy cut, and 2-Sunday trend veto.
 - Multi-tier provider fallbacks (Bitcoin Core RPC → `mempool.space`, Binance → Kraken, BGeometrics → CoinMetrics MVRV → reweighted 3-pillar mode, STH staleness → `MM200`).
 - Equal-budget self-funded causal backtest behavior (accumulate & full-cycle profit-taking modes) and static GitHub Pages bundle generation.
-- Telegram token redaction and append-only CSV immutability.
+- Instant disk-snapshot SWR startup, private DCA journal roundtrip/sanitization, Telegram token redaction, and append-only CSV immutability.
 
 ---
 

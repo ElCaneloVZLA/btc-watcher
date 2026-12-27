@@ -399,3 +399,133 @@ def test_capital_deployment_plan_for_person_starting_today() -> None:
         assert no_buy.buy_now_usd == pytest.approx(0.0)
         assert no_buy.reserve_usd == pytest.approx(1_000.0)
 
+
+def test_dashboard_disk_snapshot_instant_startup_and_swr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Garantiza arranque <0.1s desde instantánea en disco y revalidación asíncrona sin bloqueo."""
+    import time as _time
+    import pandas as pd
+    from src.dashboard import DashboardStateCache
+    from src.providers import BlockHeightResult, OnChainMetricsResult, PriceHistoryResult
+
+    dates = pd.date_range("2011-01-01", periods=500, freq="D")
+    base_df = pd.DataFrame(
+        {
+            "date": dates,
+            "open": 1_000.0,
+            "high": 1_050.0,
+            "low": 950.0,
+            "close": 1_020.0,
+            "volume": 50.0,
+        }
+    )
+    nupl_s = pd.Series(0.25, index=dates)
+    sth_s = pd.Series(980.0, index=dates)
+
+    call_counter = {"count": 0, "price": 1_020.0, "delay_s": 0.0}
+
+    def fake_fetch_market_inputs(*args: Any, **kwargs: Any) -> tuple[PriceHistoryResult, BlockHeightResult, OnChainMetricsResult]:
+        if call_counter["delay_s"] > 0:
+            _time.sleep(call_counter["delay_s"])
+        call_counter["count"] += 1
+        df = base_df.copy()
+        df.loc[df.index[-1], "close"] = call_counter["price"]
+        return (
+            PriceHistoryResult(df=df, seed_source="local_seed_csv", recent_source="binance_api"),
+            BlockHeightResult(block_height=890_000, source="mempool_space"),
+            OnChainMetricsResult(
+                nupl_series=nupl_s,
+                nupl_source="coinmetrics_mvrv_derived",
+                nupl_fallback_used=False,
+                sth_realized_price_series=sth_s,
+                sth_source="MM200",
+                sth_fallback_used=True,
+            ),
+        )
+
+    monkeypatch.setattr("src.dashboard.fetch_market_inputs", fake_fetch_market_inputs)
+
+    snap_file = tmp_path / "dashboard_snapshot.json"
+    hist_file = tmp_path / "history_v1.csv"
+    state_file = tmp_path / "state.json"
+
+    # 1. Primera instancia construye y persiste dashboard_snapshot.json en disco
+    cache_seed = DashboardStateCache(
+        history_path=hist_file,
+        state_path=state_file,
+        snapshot_path=snap_file,
+        persist_disk=True,
+    )
+    p1 = cache_seed.get_payload(force_refresh=True, dca_base_usd=200.0, capital_usd=2_000.0)
+    assert snap_file.is_file()
+    assert p1["summary"]["price_usd"] == pytest.approx(1_020.0)
+    assert p1["is_cached_snapshot"] is False
+    assert call_counter["count"] == 1
+
+    # 2. Nuevo arranque en frío (simulando apertura del repo con API lenta de 0.35s)
+    call_counter["price"] = 1_450.0
+    call_counter["delay_s"] = 0.35
+
+    cache_boot = DashboardStateCache(
+        history_path=hist_file,
+        state_path=state_file,
+        snapshot_path=snap_file,
+        persist_disk=True,
+    )
+    assert cache_boot.get_status()["has_snapshot"] is True
+
+    t0 = _time.perf_counter()
+    instant_payload = cache_boot.get_payload(force_refresh=False, dca_base_usd=300.0, capital_usd=5_000.0)
+    elapsed_ms = (_time.perf_counter() - t0) * 1000.0
+
+    # Respuesta inmediata (< 100 ms, sin esperar los 350 ms de red) con recálculo dinámico de montos
+    assert elapsed_ms < 100.0
+    assert instant_payload["summary"]["price_usd"] == pytest.approx(1_020.0)
+    assert instant_payload["dca"]["base_usd"] == pytest.approx(300.0)
+    assert instant_payload["capital_plan"]["available_usd"] == pytest.approx(5_000.0)
+    assert instant_payload["is_cached_snapshot"] is True
+    assert instant_payload["refreshing_in_background"] is True
+
+    # 3. Esperar a que concluya el hilo en segundo plano y verificar swap transparente a datos nuevos
+    deadline = _time.perf_counter() + 3.0
+    while cache_boot.get_status()["refreshing"] and _time.perf_counter() < deadline:
+        _time.sleep(0.03)
+
+    st = cache_boot.get_status()
+    assert st["refreshing"] is False
+    assert st["generation"] == 2
+
+    refreshed_payload = cache_boot.get_payload(force_refresh=False)
+    assert refreshed_payload["summary"]["price_usd"] == pytest.approx(1_450.0)
+    assert refreshed_payload["is_cached_snapshot"] is False
+    assert refreshed_payload["refreshing_in_background"] is False
+
+
+def test_private_dca_journal_roundtrip_and_sanitization(tmp_path: Path) -> None:
+    """Verifica guardado atómico, orden manual preservado, orden automático por fecha y sanitización."""
+    from src.dashboard import load_dca_journal, save_dca_journal
+
+    journal_file = tmp_path / "my_dca_purchases.json"
+    assert load_dca_journal(journal_file) == []
+
+    # 1. Preserva el orden manual personalizado (subir/bajar filas) y descarta filas inválidas
+    saved_manual = save_dca_journal(
+        [
+            {"id": "p1", "date": "2024-06-15", "usd": 200, "price_usd": 66000, "note": "Compra mensual"},
+            {"id": "p2", "date": "2026-12-27", "usd": 500, "price_usd": 50000, "note": "Zona de oferta"},
+            {"id": "bad1", "date": "not-a-date", "usd": 100, "price_usd": 50000},
+            {"id": "bad2", "date": "2025-01-01", "usd": -50, "price_usd": 90000},
+        ],
+        journal_path=journal_file,
+    )
+    assert len(saved_manual) == 2
+    assert [r["id"] for r in saved_manual] == ["p1", "p2"]
+    assert saved_manual[1]["btc"] == pytest.approx(0.01, rel=1e-6)
+    assert load_dca_journal(journal_file) == saved_manual
+
+    # 2. Acomodado automático por fecha (más reciente primero)
+    saved_sorted = save_dca_journal(saved_manual, journal_path=journal_file, sort_by_date=True)
+    assert [r["date"] for r in saved_sorted] == ["2026-12-27", "2024-06-15"]
+    assert load_dca_journal(journal_file) == saved_sorted
+
+
+

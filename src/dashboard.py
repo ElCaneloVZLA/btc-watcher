@@ -8,12 +8,14 @@ import gzip
 import json
 import logging
 import mimetypes
+import os
 import shutil
 import socket
 import sys
 import threading
 import time
 import webbrowser
+from dataclasses import asdict
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,10 +24,11 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
-import pandas as pd
 from dotenv import load_dotenv
 
 from src.config import (
+    DASHBOARD_SNAPSHOT_PATH,
+    DCA_JOURNAL_PATH,
     HALVING_INTERVAL_BLOCKS,
     HISTORY_CSV_PATH,
     MODEL_VERSION,
@@ -37,6 +40,7 @@ from src.config import (
     STATE_JSON_PATH,
 )
 from src.dca_plan import (
+    AlertEvaluationResult,
     build_capital_deployment_plan,
     build_dca_plan,
     evaluate_alert_decision,
@@ -46,12 +50,15 @@ from src.main import build_history_record, configure_runtime
 from src.notifier import format_telegram_report, interpret_agreement_level, interpret_nupl_zone
 from src.providers import (
     HttpClient,
-    fetch_block_height,
-    fetch_onchain_metrics,
-    fetch_unified_price_history,
+    ProviderError,
+    fetch_market_inputs,
 )
-from src.risk_engine import build_historical_dashboard_timeseries, evaluate_market_risk
-from src.storage import append_history_row, load_state, save_state
+from src.risk_engine import (
+    RiskEvaluationSnapshot,
+    build_historical_dashboard_timeseries,
+    evaluate_market_risk,
+)
+from src.storage import WatcherState, append_history_row, load_state, save_state
 
 logger = logging.getLogger("btc_watcher.dashboard")
 
@@ -85,8 +92,45 @@ def _read_local_history_rows(history_path: Path = HISTORY_CSV_PATH, limit: int =
     return list(reversed(rows[-limit:]))
 
 
+def _serialize_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Serializa el bundle interno en un diccionario JSON puro para arranque instantáneo (<0.1s)."""
+    alert_dict = asdict(bundle["alert"])
+    alert_dict["updated_state"] = bundle["alert"].updated_state.to_dict()
+    return {
+        "schema_version": 1,
+        "model_version": MODEL_VERSION,
+        "snapshot": asdict(bundle["snapshot"]),
+        "alert": alert_dict,
+        "sources": bundle["sources"],
+        "weekly_checks": bundle["weekly_checks"],
+        "series": bundle["series"],
+        "fetched_at_utc": bundle["fetched_at_utc"],
+        "total_history_days": bundle["total_history_days"],
+        "history_start_date": bundle["history_start_date"],
+    }
+
+
+def _deserialize_bundle(raw: dict[str, Any]) -> dict[str, Any]:
+    """Reconstruye dataclasses tipados desde `data/dashboard_snapshot.json`."""
+    snapshot = RiskEvaluationSnapshot(**dict(raw["snapshot"]))
+    alert_raw = dict(raw["alert"])
+    state_raw = alert_raw.pop("updated_state", None) or {}
+    updated_state = WatcherState.from_dict(state_raw)
+    alert = AlertEvaluationResult(**alert_raw, updated_state=updated_state)
+    return {
+        "snapshot": snapshot,
+        "alert": alert,
+        "sources": dict(raw["sources"]),
+        "weekly_checks": list(raw["weekly_checks"]),
+        "series": dict(raw["series"]),
+        "fetched_at_utc": str(raw["fetched_at_utc"]),
+        "total_history_days": int(raw["total_history_days"]),
+        "history_start_date": str(raw["history_start_date"]),
+    }
+
+
 class DashboardStateCache:
-    """Gestiona la descarga, evaluación cuantitativa, persistencia local y caché del Dashboard."""
+    """Gestiona la descarga paralela, instantánea en disco (<0.1s) y revalidación asíncrona del Dashboard."""
 
     def __init__(
         self,
@@ -94,17 +138,129 @@ class DashboardStateCache:
         seed_path: Path = SEED_CSV_PATH,
         history_path: Path = HISTORY_CSV_PATH,
         state_path: Path = STATE_JSON_PATH,
+        snapshot_path: Path | None = None,
         persist_disk: bool = True,
         client: HttpClient | None = None,
     ) -> None:
         self.seed_path = seed_path
         self.history_path = history_path
         self.state_path = state_path
+        # Si se inyecta un cliente mock/stub en tests sin snapshot_path explícito, aislar de disco global
+        if snapshot_path is not None:
+            self.snapshot_path: Path | None = snapshot_path
+        elif client is None:
+            self.snapshot_path = DASHBOARD_SNAPSHOT_PATH
+        else:
+            self.snapshot_path = None
         self.persist_disk = persist_disk
         self.client = client
-        self._lock = threading.Lock()
+
+        self._cond = threading.Condition(threading.Lock())
         self._cached_bundle: dict[str, Any] | None = None
         self._cached_at_monotonic: float = 0.0
+        self._generation: int = 0
+        self._refresh_in_progress: bool = False
+        self._last_refresh_error: str | None = None
+
+        self._load_disk_snapshot()
+
+    def _load_disk_snapshot(self) -> None:
+        """Carga la última instantánea persistida en disco para servir la UI en < 0.05s al iniciar."""
+        if self.snapshot_path is None or not self.snapshot_path.is_file():
+            return
+        try:
+            t0 = time.perf_counter()
+            raw = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+            bundle = _deserialize_bundle(raw)
+            self._cached_bundle = bundle
+            self._cached_at_monotonic = 0.0  # Marca la caché como lista para revalidación en segundo plano
+            self._generation = 1
+            logger.info(
+                "Instantánea local precargada desde %s en %.1f ms (fecha=%s UTC).",
+                self.snapshot_path.name,
+                (time.perf_counter() - t0) * 1000.0,
+                bundle["snapshot"].date_utc,
+            )
+        except Exception as exc:
+            logger.warning("No se pudo cargar instantánea inicial %s (%s).", self.snapshot_path, exc)
+
+    def save_disk_snapshot(self, bundle: dict[str, Any] | None = None, target_path: Path | None = None) -> None:
+        """Guarda atómicamente la instantánea serializada en disco para próximos arranques instantáneos."""
+        out_path = target_path or self.snapshot_path
+        active_bundle = bundle or self._cached_bundle
+        if out_path is None or active_bundle is None:
+            return
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = out_path.with_suffix(".json.tmp")
+            serialized = json.dumps(_serialize_bundle(active_bundle), ensure_ascii=False, separators=(",", ":"))
+            tmp_path.write_text(serialized, encoding="utf-8")
+            os.replace(tmp_path, out_path)
+        except OSError as exc:
+            logger.warning("No se pudo persistir instantánea del dashboard en %s: %s", out_path, exc)
+
+    def get_status(self) -> dict[str, Any]:
+        """Devuelve metadatos ligeros (<100 bytes) del estado de revalidación en segundo plano."""
+        with self._cond:
+            fetched_at = self._cached_bundle["fetched_at_utc"] if self._cached_bundle is not None else None
+            date_utc = self._cached_bundle["snapshot"].date_utc if self._cached_bundle is not None else None
+            return {
+                "status": "ok",
+                "model_version": MODEL_VERSION,
+                "generation": self._generation,
+                "refreshing": self._refresh_in_progress,
+                "has_snapshot": self._cached_bundle is not None,
+                "is_live_fresh": self._cached_at_monotonic > 0.0
+                and (time.monotonic() - self._cached_at_monotonic) <= CACHE_TTL_SECONDS,
+                "fetched_at_utc": fetched_at,
+                "date_utc": date_utc,
+                "last_error": self._last_refresh_error,
+            }
+
+    def trigger_background_refresh(self) -> bool:
+        """Dispara una actualización asíncrona sin bloquear la respuesta HTTP actual."""
+        with self._cond:
+            if self._refresh_in_progress:
+                return False
+            self._refresh_in_progress = True
+            self._last_refresh_error = None
+
+        self._spawn_refresh_thread()
+        return True
+
+    def _spawn_refresh_thread(self) -> None:
+        worker = threading.Thread(
+            target=self._background_refresh_worker,
+            name="btc-watcher-bg-refresh",
+            daemon=True,
+        )
+        worker.start()
+
+    def _background_refresh_worker(self) -> None:
+        t0 = time.perf_counter()
+        try:
+            fresh_bundle = self._compute_fresh_bundle()
+        except Exception as exc:
+            if "interpreter shutdown" in str(exc).lower():
+                logger.debug("Cierre de intérprete durante revalidación en segundo plano.")
+            else:
+                logger.warning("Revalidación en segundo plano con error (%s); manteniendo caché local.", exc)
+            with self._cond:
+                self._refresh_in_progress = False
+                self._last_refresh_error = str(exc)
+                self._cond.notify_all()
+            return
+
+        elapsed = time.perf_counter() - t0
+        with self._cond:
+            self._cached_bundle = fresh_bundle
+            self._cached_at_monotonic = time.monotonic()
+            self._generation += 1
+            self._refresh_in_progress = False
+            self._last_refresh_error = None
+            gen = self._generation
+            self._cond.notify_all()
+        logger.info("Instantánea en vivo actualizada en segundo plano en %.2fs (gen=%d).", elapsed, gen)
 
     def get_payload(
         self,
@@ -113,37 +269,88 @@ class DashboardStateCache:
         dca_base_usd: float | None = None,
         capital_usd: float | None = None,
     ) -> dict[str, Any]:
-        with self._lock:
+        should_spawn_bg = False
+
+        with self._cond:
             now_mono = time.monotonic()
-            needs_compute = (
-                force_refresh
-                or self._cached_bundle is None
+            is_stale = (
+                self._cached_at_monotonic == 0.0
                 or (now_mono - self._cached_at_monotonic) > CACHE_TTL_SECONDS
             )
-            if needs_compute:
-                self._cached_bundle = self._compute_fresh_bundle()
-                self._cached_at_monotonic = time.monotonic()
 
-            bundle = self._cached_bundle
-            assert bundle is not None
-            return self._render_payload_with_dca(
-                bundle,
-                dca_base_usd=dca_base_usd,
-                capital_usd=capital_usd,
-            )
+            # Ruta rápida (< 0.05s, Stale-While-Revalidate): sirve caché de inmediato y refresca detrás
+            if not force_refresh and self._cached_bundle is not None:
+                if is_stale and not self._refresh_in_progress:
+                    self._refresh_in_progress = True
+                    self._last_refresh_error = None
+                    should_spawn_bg = True
+
+                bundle = self._cached_bundle
+                gen = self._generation
+                refreshing = self._refresh_in_progress
+                cached_flag = is_stale
+            else:
+                # Arranque sin snapshot o botón Actualizar explícito: coalescer si ya hay un fetch en vuelo
+                if self._refresh_in_progress:
+                    gen_before = self._generation
+                    self._cond.wait_for(lambda: not self._refresh_in_progress, timeout=45.0)
+                    if self._cached_bundle is not None and (
+                        self._generation > gen_before or self._last_refresh_error is None
+                    ):
+                        bundle = self._cached_bundle
+                        gen = self._generation
+                        refreshing = self._refresh_in_progress
+                        cached_flag = False
+                    elif self._last_refresh_error:
+                        raise ProviderError(self._last_refresh_error)
+                    else:
+                        bundle = None
+                else:
+                    self._refresh_in_progress = True
+                    self._last_refresh_error = None
+                    bundle = None
+
+        if should_spawn_bg:
+            self._spawn_refresh_thread()
+
+        if bundle is None:
+            try:
+                fresh_bundle = self._compute_fresh_bundle()
+            except Exception as exc:
+                with self._cond:
+                    self._refresh_in_progress = False
+                    self._last_refresh_error = str(exc)
+                    self._cond.notify_all()
+                raise
+
+            with self._cond:
+                self._cached_bundle = fresh_bundle
+                self._cached_at_monotonic = time.monotonic()
+                self._generation += 1
+                self._refresh_in_progress = False
+                self._last_refresh_error = None
+                bundle = self._cached_bundle
+                gen = self._generation
+                refreshing = False
+                cached_flag = False
+                self._cond.notify_all()
+
+        return self._render_payload_with_dca(
+            bundle,
+            dca_base_usd=dca_base_usd,
+            capital_usd=capital_usd,
+            cache_generation=gen,
+            refreshing_in_background=refreshing,
+            is_cached_snapshot=cached_flag,
+        )
 
     def _compute_fresh_bundle(self) -> dict[str, Any]:
-        logger.info("Calculando instantánea cuantitativa y series históricas para el Dashboard PC...")
-        http = self.client or HttpClient()
-
-        price_res = fetch_unified_price_history(
-            http,
+        logger.info("Calculando instantánea cuantitativa en paralelo para el Dashboard PC...")
+        price_res, block_res, onchain_res = fetch_market_inputs(
+            self.client,
             seed_path=self.seed_path,
             persist_seed=self.persist_disk,
         )
-        latest_date = price_res.df["date"].max()
-        block_res = fetch_block_height(http)
-        onchain_res = fetch_onchain_metrics(latest_date, http)
 
         snapshot = evaluate_market_risk(
             price_res.df,
@@ -164,7 +371,7 @@ class DashboardStateCache:
             sth_fallback_used=snapshot.sth_fallback,
         )
 
-        # Persistencia local automática en PC (history_v1.csv append-only + state.json)
+        # Persistencia local automática en PC (history_v1.csv append-only + state.json + snapshot instantáneo)
         default_dca = build_dca_plan(
             risk_score=snapshot.risk_score,
             high_divergence=snapshot.high_divergence,
@@ -218,7 +425,7 @@ class DashboardStateCache:
         }
 
         fetched_at_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        return {
+        fresh_bundle = {
             "snapshot": snapshot,
             "alert": alert,
             "sources": {
@@ -235,12 +442,20 @@ class DashboardStateCache:
             "history_start_date": price_res.df["date"].min().strftime("%Y-%m-%d"),
         }
 
+        if self.persist_disk and self.snapshot_path is not None:
+            self.save_disk_snapshot(fresh_bundle)
+
+        return fresh_bundle
+
     def _render_payload_with_dca(
         self,
         bundle: dict[str, Any],
         *,
         dca_base_usd: float | None = None,
         capital_usd: float | None = None,
+        cache_generation: int = 1,
+        refreshing_in_background: bool = False,
+        is_cached_snapshot: bool = False,
     ) -> dict[str, Any]:
         snapshot = bundle["snapshot"]
         alert = bundle["alert"]
@@ -309,6 +524,9 @@ class DashboardStateCache:
             "model_version": MODEL_VERSION,
             "fetched_at_utc": bundle["fetched_at_utc"],
             "date_utc": snapshot.date_utc,
+            "cache_generation": cache_generation,
+            "refreshing_in_background": refreshing_in_background,
+            "is_cached_snapshot": is_cached_snapshot,
             "history_start_date": bundle["history_start_date"],
             "total_history_days": bundle["total_history_days"],
             "sources": bundle["sources"],
@@ -411,7 +629,102 @@ class DashboardStateCache:
         }
 
 
-def create_request_handler(cache: DashboardStateCache, web_dir: Path = WEB_DIR) -> type[BaseHTTPRequestHandler]:
+def _sanitize_journal_entries(
+    raw_entries: Any,
+    *,
+    sort_by_date: bool = False,
+    ascending: bool = False,
+) -> list[dict[str, Any]]:
+    """Valida y normaliza entradas personales de la bitácora de compras DCA."""
+    if not isinstance(raw_entries, list):
+        raise ValueError("El campo 'entries' debe ser una lista.")
+
+    cleaned: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(raw_entries[:2000]):
+        if not isinstance(item, dict):
+            continue
+        raw_date = str(item.get("date", "")).strip()
+        if len(raw_date) != 10 or raw_date[4] != "-" or raw_date[7] != "-":
+            continue
+        try:
+            datetime.strptime(raw_date, "%Y-%m-%d")
+            usd = float(item.get("usd", 0.0))
+            price_usd = float(item.get("price_usd", 0.0))
+        except (TypeError, ValueError):
+            continue
+        if not (np.isfinite(usd) and np.isfinite(price_usd)) or usd <= 0.0 or price_usd <= 0.0:
+            continue
+
+        raw_btc = item.get("btc")
+        try:
+            btc = float(raw_btc) if raw_btc is not None else (usd / price_usd)
+        except (TypeError, ValueError):
+            btc = usd / price_usd
+        if not np.isfinite(btc) or btc <= 0.0:
+            btc = usd / price_usd
+
+        entry_id = str(item.get("id") or f"dca-{raw_date}-{idx}").strip()[:64]
+        while entry_id in seen_ids:
+            entry_id = f"{entry_id}-{idx}"
+        seen_ids.add(entry_id)
+
+        note = str(item.get("note") or "").strip()[:140]
+        cleaned.append(
+            {
+                "id": entry_id,
+                "date": raw_date,
+                "usd": round(usd, 2),
+                "price_usd": round(price_usd, 2),
+                "btc": round(btc, 8),
+                "note": note,
+            }
+        )
+
+    if sort_by_date:
+        cleaned.sort(key=lambda r: (r["date"], r["id"]), reverse=not ascending)
+    return cleaned
+
+
+def load_dca_journal(journal_path: Path = DCA_JOURNAL_PATH) -> list[dict[str, Any]]:
+    """Carga el historial privado de compras DCA del usuario desde disco local preservando el orden."""
+    if not journal_path.is_file():
+        return []
+    try:
+        raw = json.loads(journal_path.read_text(encoding="utf-8"))
+        entries = raw.get("entries", []) if isinstance(raw, dict) else raw
+        return _sanitize_journal_entries(entries, sort_by_date=False)
+    except Exception as exc:
+        logger.warning("No se pudo leer la bitácora DCA %s (%s).", journal_path, exc)
+        return []
+
+
+def save_dca_journal(
+    entries: Any,
+    journal_path: Path = DCA_JOURNAL_PATH,
+    *,
+    sort_by_date: bool = False,
+    ascending: bool = False,
+) -> list[dict[str, Any]]:
+    """Persiste atómicamente el historial privado de compras DCA en disco local."""
+    cleaned = _sanitize_journal_entries(entries, sort_by_date=sort_by_date, ascending=ascending)
+    journal_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = journal_path.with_suffix(".json.tmp")
+    payload = {
+        "schema_version": 1,
+        "updated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "entries": cleaned,
+    }
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, journal_path)
+    return cleaned
+
+
+def create_request_handler(
+    cache: DashboardStateCache,
+    web_dir: Path = WEB_DIR,
+    journal_path: Path = DCA_JOURNAL_PATH,
+) -> type[BaseHTTPRequestHandler]:
     """Crea la clase manejadora HTTP enlazada al estado del Dashboard."""
 
     class DashboardHTTPHandler(BaseHTTPRequestHandler):
@@ -423,7 +736,7 @@ def create_request_handler(cache: DashboardStateCache, web_dir: Path = WEB_DIR) 
         def _write_bytes(self, status: int, content_type: str, raw: bytes, extra_headers: dict[str, str] | None = None) -> None:
             accept_enc = self.headers.get("Accept-Encoding", "")
             use_gzip = "gzip" in accept_enc and len(raw) > 1024
-            payload = gzip.compress(raw, compresslevel=6) if use_gzip else raw
+            payload = gzip.compress(raw, compresslevel=4) if use_gzip else raw
 
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -546,6 +859,14 @@ def create_request_handler(cache: DashboardStateCache, web_dir: Path = WEB_DIR) 
                     self._send_json(HTTPStatus.NOT_FOUND, {"error": "Aún no existe data/history_v1.csv"})
                 return
 
+            if route == "/api/dca-journal":
+                self._send_json(HTTPStatus.OK, {"entries": load_dca_journal(journal_path)})
+                return
+
+            if route == "/api/status":
+                self._send_json(HTTPStatus.OK, cache.get_status())
+                return
+
             if route == "/api/health":
                 self._send_json(HTTPStatus.OK, {"status": "ok", "model_version": MODEL_VERSION})
                 return
@@ -555,6 +876,35 @@ def create_request_handler(cache: DashboardStateCache, web_dir: Path = WEB_DIR) 
                 return
 
             self._serve_static(route.lstrip("/"))
+
+        def do_POST(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            route = parsed.path
+
+            if route == "/api/dca-journal":
+                try:
+                    raw_len = int(self.headers.get("Content-Length", "0"))
+                except ValueError:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Content-Length inválido"})
+                    return
+                if raw_len <= 0 or raw_len > 262_144:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Tamaño de cuerpo fuera de rango"})
+                    return
+
+                try:
+                    raw_body = self.rfile.read(raw_len).decode("utf-8")
+                    body_json = json.loads(raw_body)
+                    raw_entries = body_json.get("entries", []) if isinstance(body_json, dict) else body_json
+                    saved = save_dca_journal(raw_entries, journal_path=journal_path)
+                    self._send_json(HTTPStatus.OK, {"entries": saved})
+                except (UnicodeDecodeError, ValueError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Datos inválidos: {exc}"})
+                except Exception as exc:
+                    logger.exception("Error guardando bitácora personal DCA.")
+                    self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"No se pudo guardar: {exc}"})
+                return
+
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Ruta POST no soportada"})
 
     return DashboardHTTPHandler
 
@@ -584,15 +934,13 @@ def run_dashboard_server(
     actual_port = _find_available_port(port, host=host)
     cache = DashboardStateCache(persist_disk=persist_disk)
 
-    if preload:
-        try:
-            cache.get_payload(force_refresh=True)
-        except Exception as exc:
-            logger.warning("Precarga inicial con advertencia (%s); se reintentará al abrir el navegador.", exc)
-
     handler_cls = create_request_handler(cache)
     server = ThreadingHTTPServer((host, actual_port), handler_cls)
     url = f"http://localhost:{actual_port}"
+
+    # No bloquea el arranque del puerto HTTP: si preload está activo, actualiza en segundo plano
+    if preload:
+        cache.trigger_background_refresh()
 
     print("=" * 72)
     print(f"  BTC WATCHER {MODEL_VERSION} — DASHBOARD CUANTITATIVO LOCAL (PC)")
@@ -601,7 +949,7 @@ def run_dashboard_server(
     print("=" * 72, flush=True)
 
     if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.15, lambda: webbrowser.open(url)).start()
 
     try:
         server.serve_forever()
@@ -634,11 +982,16 @@ def export_static_site(
 
     active_cache = cache or DashboardStateCache(persist_disk=persist_disk)
     payload = active_cache.get_payload(
-        force_refresh=True,
+        force_refresh=(cache is None),
         dca_base_usd=dca_base_usd,
         capital_usd=capital_usd,
     )
     payload["static_mode"] = True
+    payload["refreshing_in_background"] = False
+    payload["is_cached_snapshot"] = False
+
+    # Mantener actualizada la instantánea pre-sembrada del repositorio para arranques locales < 0.1s
+    active_cache.save_disk_snapshot(target_path=DASHBOARD_SNAPSHOT_PATH)
 
     # Copiar archivos web manteniendo estructura (incluyendo manifest, sw e iconos PWA)
     for item in web_dir.rglob("*"):

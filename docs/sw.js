@@ -1,5 +1,5 @@
 /* BTC Watcher PWA Service Worker — Network-first for live daily data, cache-first for UI shell */
-const CACHE_NAME = "btc-watcher-shell-v2";
+const CACHE_NAME = "btc-watcher-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -7,8 +7,7 @@ const SHELL_ASSETS = [
   "./app.js",
   "./bluepaper.html",
   "./manifest.webmanifest",
-  "./fonts/neogrotesk-latin.woff2",
-  "./fonts/neogrotesk-latin-ext.woff2",
+  "./fonts/satoshi-variable.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"

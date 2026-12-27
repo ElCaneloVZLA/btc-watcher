@@ -15,6 +15,8 @@ DATA_DIR: Final[Path] = PROJECT_ROOT / "data"
 SEED_CSV_PATH: Final[Path] = DATA_DIR / "btc_seed_2011_2017.csv"
 HISTORY_CSV_PATH: Final[Path] = DATA_DIR / "history_v1.csv"
 STATE_JSON_PATH: Final[Path] = DATA_DIR / "state.json"
+DASHBOARD_SNAPSHOT_PATH: Final[Path] = DATA_DIR / "dashboard_snapshot.json"
+DCA_JOURNAL_PATH: Final[Path] = DATA_DIR / "my_dca_purchases.json"
 
 # Parámetros de protocolo Bitcoin y series históricas
 GENESIS_DATE_STR: Final[str] = "2009-01-03"

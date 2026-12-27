@@ -11,6 +11,9 @@ __pycache__/
 # Variables de entorno secretas
 .env
 
+# Bitácora personal privada de compras DCA (nunca subir a GitHub)
+data/my_dca_purchases.json
+
 # Archivos temporales
 *.tmp
 *.bak

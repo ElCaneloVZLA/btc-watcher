@@ -6,11 +6,11 @@
   <title>BTC Watcher v1.0 — Bluepaper</title>
   <style>
     @font-face {
-      font-family: "SwissGrotesk";
+      font-family: "Satoshi";
       font-style: normal;
-      font-weight: 100 900;
+      font-weight: 300 900;
       font-display: block;
-      src: url("./fonts/neogrotesk-latin.woff2") format("woff2");
+      src: url("./fonts/satoshi-variable.woff2") format("woff2");
     }
 
     :root {
@@ -32,9 +32,10 @@
     }
 
     body {
-      font-family: "SwissGrotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 300;
+      font-family: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 430;
       letter-spacing: -0.005em;
+      font-feature-settings: "tnum" 1;
       background: var(--bg);
       color: var(--white);
       line-height: 1.65;
@@ -43,7 +44,7 @@
     }
 
     .paper {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--hairline);
@@ -81,7 +82,7 @@
       border-radius: 999px;
       padding: 6px 14px;
       font-size: 0.78rem;
-      font-weight: 400;
+      font-weight: 480;
     }
 
     .back-link:hover {
@@ -90,9 +91,10 @@
     }
 
     .doc-brand {
-      font-size: 0.82rem;
-      color: var(--muted);
-      letter-spacing: 0.02em;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--soft);
+      letter-spacing: -0.01em;
     }
 
     .doc-brand span {
@@ -104,29 +106,31 @@
       cursor: pointer;
       background: transparent;
       color: var(--white);
-      border: 1px solid var(--hairline);
+      border: 1px solid rgba(247, 147, 26, 0.55);
       border-radius: 999px;
       padding: 6px 15px;
+      font-family: inherit;
       font-size: 0.78rem;
       font-weight: 500;
     }
 
     .print-btn:hover {
       border-color: var(--btc);
+      background: rgba(247, 147, 26, 0.1);
     }
 
     header h1 {
-      font-size: 2.1rem;
-      font-weight: 200;
-      letter-spacing: -0.035em;
+      font-size: 2.05rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
       line-height: 1.18;
       margin-bottom: 12px;
     }
 
     header .lead {
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--soft);
-      font-weight: 300;
+      font-weight: 420;
     }
 
     header .meta {
@@ -137,8 +141,8 @@
 
     h2 {
       font-size: 1.18rem;
-      font-weight: 400;
-      letter-spacing: -0.01em;
+      font-weight: 540;
+      letter-spacing: -0.015em;
       color: var(--white);
       margin: 36px 0 14px;
       padding-bottom: 8px;
@@ -146,8 +150,8 @@
     }
 
     h3 {
-      font-size: 0.96rem;
-      font-weight: 500;
+      font-size: 0.95rem;
+      font-weight: 540;
       color: var(--white);
       margin: 20px 0 8px;
     }
@@ -155,13 +159,13 @@
     p {
       margin-bottom: 12px;
       color: var(--soft);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
     }
 
     ul, ol {
       margin: 8px 0 16px 20px;
       color: var(--soft);
-      font-size: 0.92rem;
+      font-size: 0.91rem;
     }
 
     li {
@@ -170,12 +174,12 @@
 
     strong {
       color: var(--white);
-      font-weight: 500;
+      font-weight: 540;
     }
 
     code {
       font-family: "Cascadia Code", "Consolas", monospace;
-      font-size: 0.85em;
+      font-size: 0.84em;
       color: var(--white);
       background: var(--bg);
       border: 1px solid var(--hairline);
@@ -183,44 +187,81 @@
       border-radius: 4px;
     }
 
-    .sensor-grid {
+    .indicator-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin: 18px 0 22px;
     }
 
-    @media (max-width: 700px) {
-      .sensor-grid {
+    @media (max-width: 720px) {
+      .indicator-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .sensor-cell {
+    .indicator-cell {
       background: var(--bg);
       border: 1px solid var(--hairline);
       border-radius: 10px;
       padding: 14px;
     }
 
-    .sensor-cell .w {
+    .indicator-cell .w {
       font-size: 0.74rem;
+      font-weight: 520;
       color: var(--btc);
       display: block;
       margin-bottom: 4px;
       font-variant-numeric: tabular-nums;
     }
 
-    .sensor-cell h4 {
+    .indicator-cell h4 {
       font-size: 0.86rem;
-      font-weight: 500;
+      font-weight: 540;
       margin-bottom: 4px;
+      color: var(--white);
     }
 
-    .sensor-cell span {
+    .indicator-cell span {
       font-size: 0.76rem;
       color: var(--muted);
       display: block;
+      line-height: 1.45;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0 22px;
+    }
+
+    @media (max-width: 680px) {
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-box {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .feature-box h4 {
+      font-size: 0.88rem;
+      font-weight: 540;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .feature-box p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 0;
+      line-height: 1.55;
     }
 
     .note-block {
@@ -254,7 +295,7 @@
       text-align: left;
       padding: 9px 10px;
       font-size: 0.74rem;
-      font-weight: 500;
+      font-weight: 540;
       color: var(--muted);
       border-bottom: 1px solid var(--hairline);
     }
@@ -274,6 +315,8 @@
       color: var(--muted);
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     @media print {
@@ -288,13 +331,13 @@
         padding: 12px 16px;
         max-width: 100%;
       }
-      p, li, td, .lead, .note-block {
+      p, li, td, .lead, .note-block, .feature-box p {
         color: #222222;
       }
-      h1, h2, h3, strong, code {
+      h1, h2, h3, h4, strong, code {
         color: #000000;
       }
-      .sensor-cell, .note-block, code {
+      .indicator-cell, .feature-box, .note-block, code {
         background: #fafafa;
         border-color: #dddddd;
       }
@@ -312,163 +355,219 @@
     <div class="top-bar">
       <div class="doc-brand"><span>₿</span>BTC Watcher v1.0 · Bluepaper</div>
       <div class="top-actions no-print">
-        <a class="back-link" href="./index.html">← Dashboard</a>
+        <a class="back-link" href="./index.html">← Volver al panel</a>
         <button class="print-btn" type="button" onclick="window.print()">Guardar como PDF</button>
       </div>
     </div>
 
     <header>
-      <h1>Filosofía y guía maestra del modelo</h1>
+      <h1>Filosofía y guía práctica de BTC Watcher</h1>
       <p class="lead">
-        Cómo evaluar con datos objetivos si hoy conviene comprar Bitcoin, cuánto desplegar de tu capital disponible y cuánto conservar en reserva, sin sesgo de futuro.
+        Un tablero minimalista, local y sin sesgo de futuro para responder con claridad si hoy conviene comprar Bitcoin, cuánto invertir de tu dinero disponible, en qué fechas ejecutar tu DCA y cómo llevar tu bitácora privada de compras.
       </p>
-      <p class="meta">Modelo v1.0 · Cálculo 100 % local y causal</p>
+      <p class="meta">Modelo v1.0 · 100 % local y causal · Sin suscripciones ni cuentas externas</p>
     </header>
 
     <section>
       <h2>La idea central</h2>
       <p>
-        Quien quiere invertir en Bitcoin enfrenta siempre una decisión práctica:
-        <strong>"Tengo un capital disponible hoy (por ejemplo, $1,000). ¿Compro ahora, entro solo con una fracción o espero?"</strong>
+        Al invertir en Bitcoin casi siempre surge la misma pregunta práctica:
+        <strong>"Tengo un dinero disponible hoy (por ejemplo, $1,000). ¿Compro todo ahora, entro solo con una parte o mejor espero?"</strong>
       </p>
       <p>
-        Comprar a ciegas asigna el mismo dinero en plena burbuja que en una liquidación histórica. BTC Watcher v1.0 ordena esa decisión con tres principios:
+        Comprar siempre a ciegas asigna el mismo capital en plena burbuja que en un descuento histórico. BTC Watcher v1.0 reemplaza las corazonadas y el ruido visual por un panel directo basado en tres pilares de uso:
       </p>
       <ol>
-        <li><strong>Temperatura objetiva de 0 a 100:</strong> cerca de <code>0</code> refleja miedo y descuento extremo; cerca de <code>100</code> refleja euforia y sobrevaloración.</li>
-        <li><strong>Cuatro sensores independientes:</strong> ninguna señal individual domina por completo el diagnóstico.</li>
-        <li><strong>Dos modos operativos:</strong> <em>Capital hoy</em> (divide tu dinero actual entre compra inmediata y reserva semanal sin exceder nunca el 100 %) y <em>Ahorro mensual</em> (modula una cuota recurrente de ingresos).</li>
+        <li><strong>Un puntaje claro de 0 a 100:</strong> cerca de <code>0</code> indica mercado frío y zona de oferta; cerca de <code>100</code> indica euforia y riesgo alto.</li>
+        <li><strong>Asesor con fecha sincronizada:</strong> funciona en dos modos —<em>Capital hoy</em> (reparte tu capital actual entre compra inmediata y reserva semanal) y <em>Ahorro mensual</em> (ajusta tu cuota periódica)—, ambos sincronizados con tu <strong>Fecha de compra DCA</strong>.</li>
+        <li><strong>Tu bitácora privada de compras:</strong> te permite registrar compras pasadas o de hoy, editarlas, ordenarlas manualmente o por fecha y ver tu precio promedio y rendimiento real frente al precio en vivo.</li>
       </ol>
     </section>
 
     <section>
-      <h2>1. Los cuatro sensores independientes</h2>
+      <h2>1. Cómo leer el medidor principal</h2>
       <p>
-        Igual que un diagnóstico clínico combina varios exámenes independientes en lugar de mirar un único síntoma, el sistema pondera cuatro dimensiones complementarias:
+        En la tarjeta izquierda verás el medidor semicircular de <strong>0 a 100</strong> acompañado de cuatro lecturas rápidas en lenguaje sencillo:
+      </p>
+      <ul>
+        <li><strong>Precio actual:</strong> cotización diaria en vivo de Bitcoin en USD.</li>
+        <li><strong>Precio justo histórico:</strong> referencia central proyectada por la trayectoria de largo plazo de Bitcoin desde 2009.</li>
+        <li><strong>Certeza del puntaje (Alta / Media / Baja):</strong> mide si los 4 indicadores están de acuerdo. Si coinciden de cerca (brecha ≤ 15 puntos), la certeza es <strong>Alta</strong>; si discrepan más de <code>35 puntos</code>, la certeza baja y el sistema recorta a la mitad la compra sugerida por precaución.</li>
+        <li><strong>Tendencia semanal (Alcista / Bajista):</strong> revisa los últimos 2 cierres semanales (domingos) frente a la media de 200 días (o STH Realized Price). Si ambos cerraron por debajo, la tendencia se marca como <strong>Bajista</strong> para evitar compras impulsivas y bloquear falsas señales de euforia.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Los 4 indicadores detrás del puntaje</h2>
+      <p>
+        En lugar de depender de una sola señal, el puntaje compuesto pondera cuatro indicadores independientes que evalúan ángulos distintos del mercado:
       </p>
 
-      <div class="sensor-grid">
-        <div class="sensor-cell">
-          <span class="w">35%</span>
-          <h4>Mapa secular</h4>
-          <span>Power Law y bandas de desviación desde 2009</span>
+      <div class="indicator-grid">
+        <div class="indicator-cell">
+          <span class="w">Peso 35%</span>
+          <h4>Valor de largo plazo</h4>
+          <span>Compara el precio actual frente al precio justo histórico desde 2009.</span>
         </div>
-        <div class="sensor-cell">
-          <span class="w">35%</span>
-          <h4>Red on-chain</h4>
-          <span>Ganancias o pérdidas latentes (NUPL)</span>
+        <div class="indicator-cell">
+          <span class="w">Peso 35%</span>
+          <h4>Ganancias de los hodlers</h4>
+          <span>Mide si el conjunto de tenedores está en pérdidas o con ganancias extremas (NUPL).</span>
         </div>
-        <div class="sensor-cell">
-          <span class="w">20%</span>
-          <h4>Momentum</h4>
-          <span>Precio frente a STH RP o media de 200 días</span>
+        <div class="indicator-cell">
+          <span class="w">Peso 20%</span>
+          <h4>Precio vs últimos meses</h4>
+          <span>Mide qué tan lejos está hoy el precio frente al promedio de los últimos 200 días.</span>
         </div>
-        <div class="sensor-cell">
-          <span class="w">10%</span>
-          <h4>Ciclo Halving</h4>
-          <span>Fase dentro de los 210,000 bloques</span>
+        <div class="indicator-cell">
+          <span class="w">Peso 10%</span>
+          <h4>Ciclo del Halving (4 años)</h4>
+          <span>Ubica en qué año y etapa del ciclo de 210,000 bloques nos encontramos.</span>
         </div>
       </div>
 
-      <h3>1. Mapa de largo plazo — Power Law y Rainbow (35%)</h3>
-      <p>Evalúa si el precio actual se adelantó o se rezagó frente a la curva histórica de adopción de Bitcoin desde el bloque Génesis (2009), clasificando la distancia en 7 bandas de desviación estándar.</p>
+      <h3>1. Valor de largo plazo — Power Law (35%)</h3>
+      <p>
+        Calcula día a día una regresión log-log usando únicamente la historia disponible hasta esa fecha. Te muestra la <strong>Zona actual</strong> (desde <em>Muy barato / liquidación</em> hasta <em>Burbuja extrema</em>), el <strong>Precio justo hoy</strong> y la <strong>Diferencia</strong> porcentual.
+      </p>
 
-      <h3>2. Radiografía on-chain — NUPL (35%)</h3>
-      <p>Compara el valor actual de mercado contra el precio al que se movió por última vez cada moneda en la blockchain. Ganancias agregadas extremas anticipan presión vendedora; pérdidas netas reflejan capitulación.</p>
+      <h3>2. Ganancias de los hodlers — NUPL (35%)</h3>
+      <p>
+        Evalúa en la blockchain el <strong>Balance promedio</strong> de los tenedores de Bitcoin, su <strong>Sentimiento</strong> y el <strong>Riesgo de ventas</strong>. Si todos acumulan ganancias masivas, aumenta la tentación de vender; si el promedio está cerca de cero o en pérdidas, suele coincidir con zonas de piso. Si temporalmente ninguna fuente pública responde, este indicador se pone en pausa y los otros 3 se reponderan automáticamente a <code>54% / 31% / 15%</code>.
+      </p>
 
-      <h3>3. Termómetro reciente — Precio vs. STH / MM200 (20%)</h3>
-      <p>Mide el estiramiento del precio frente al coste promedio de los últimos meses (o frente a la media móvil de 200 días si el dato público presenta más de 4 días de retraso).</p>
+      <h3>3. Precio vs últimos meses — Promedio 200 días / STH (20%)</h3>
+      <p>
+        Compara el precio actual contra el costo promedio de los compradores recientes (STH Realized Price) o, de forma automática si el dato on-chain gratuito tiene más de 4 días de retraso, contra el <strong>Promedio 200 días (MM200)</strong> calculado localmente. Resume la <strong>Posición hoy</strong> y la <strong>Temperatura</strong> (<em>Mercado frío</em>, <em>Ritmo normal</em> o <em>Recalentado</em>).
+      </p>
 
-      <h3>4. Reloj del protocolo — Ciclo del Halving (10%)</h3>
-      <p>Ubica en qué estación del ciclo de 210,000 bloques (~4 años) estamos: históricamente la mayor euforia tiende a concentrarse cerca del <code>28%</code> del ciclo (12–16 meses post-halving) y los suelos cerca del <code>78%</code>.</p>
-    </section>
+      <h3>4. Ciclo del Halving de 4 años (10%)</h3>
+      <p>
+        Lee la altura exacta de bloque de la red Bitcoin (desde tu nodo Bitcoin Core local si configuras <code>BTC_RPC_URL</code>, o desde <code>mempool.space</code>) y calcula el avance dentro del ciclo de <code>210,000 bloques</code>: muestra la <strong>Etapa actual</strong> (por ejemplo, <em>Año 3/4 · Piso</em>), cuánto pasó desde el <strong>Último recorte</strong> de emisión y cuánto falta para el <strong>Próximo recorte</strong>. Históricamente el riesgo temporal alcanza su pico cerca del <code>28%</code> del ciclo y su mínimo cerca del <code>78%</code>.
+      </p>
 
-    <section>
-      <h2>2. Cero sesgo de futuro (Anti-retrofitting)</h2>
       <div class="note-block">
-        Muchos modelos públicos ajustan una curva con los precios actuales y la proyectan hacia años pasados. BTC Watcher prohíbe esa práctica: cada día histórico se calcula exclusivamente con los datos que existían hasta esa fecha, promediando un 50 % de percentil histórico total y un 50 % de percentil móvil de 8 años (2,920 días).
+        <strong>Cero sesgo de futuro (Anti-retrofitting):</strong> muchos gráficos en internet ajustan una curva usando el precio de hoy y miran hacia atrás. BTC Watcher prohíbe eso: cada día se evalúa exclusivamente con datos anteriores o iguales a ese día, combinando 50 % de percentil histórico total y 50 % de percentil móvil de los últimos 8 años (2,920 días).
       </div>
     </section>
 
     <section>
-      <h2>3. Matriz de decisión para quien empieza hoy (ejemplo $1,000)</h2>
+      <h2>3. Asesor de compra y Fecha de compra DCA</h2>
+      <p>
+        El panel derecho convierte el puntaje en una decisión práctica en segundos, con recálculo instantáneo en el navegador y una <strong>Fecha de compra DCA</strong> compartida entre ambos modos:
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-box">
+          <h4>Fecha de compra DCA sincronizada</h4>
+          <p>
+            Elige la fecha en la que ejecutas tus compras (o pulsa <strong>Hoy</strong>). Si coincide con hoy, verás el aviso verde <em>Coincide con hoy</em> alineado con <strong>Comprar hoy</strong> y las fechas proyectadas de tus compras semanales de reserva. Si eliges una fecha futura, el panel te indica cuántos días faltan y evita que compres fuera de calendario.
+          </p>
+        </div>
+        <div class="feature-box">
+          <h4>Dos modos: Capital hoy y Ahorro mensual</h4>
+          <p>
+            <strong>Capital hoy</strong> reparte tu capital disponible actual entre compra inmediata y reserva semanal (nunca pide más del 100 %). <strong>Ahorro mensual</strong> aplica multiplicadores dinámicos (<code>2.5x</code>, <code>1.5x</code>, <code>1.0x</code> o <code>0.0x</code>) sobre tu cuota base y te indica el monto estimado para tu fecha DCA.
+          </p>
+        </div>
+      </div>
+
       <table>
         <thead>
           <tr>
             <th>Riesgo</th>
-            <th>Decisión</th>
-            <th>Comprar hoy (normal)</th>
-            <th>Comprar hoy (bajo MM200)</th>
-            <th>Reserva</th>
+            <th>Fase</th>
+            <th>Capital hoy (normal / tendencia bajista)</th>
+            <th>Ahorro mensual (multiplicador)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>0 – 20</strong></td>
-            <td>Sí, comprar (oferta)</td>
-            <td>75% ($750)</td>
-            <td>50% ($500)</td>
-            <td>Resto en 4 tramos semanales.</td>
+            <td>Capitulación · Valor extremo</td>
+            <td>75% hoy / <strong>50% hoy</strong> + resto en 4 compras semanales</td>
+            <td><strong>2.5x</strong> · Compra agresiva</td>
           </tr>
           <tr>
             <td><strong>20 – 35</strong></td>
-            <td>Sí, escalonado</td>
-            <td>40% ($400)</td>
-            <td>30% ($300)</td>
-            <td>Resto en 4 tramos semanales.</td>
+            <td>Acumulación</td>
+            <td>40% hoy / <strong>30% hoy</strong> + resto en 4 compras semanales</td>
+            <td><strong>1.5x</strong> · Compra reforzada</td>
           </tr>
           <tr>
             <td><strong>35 – 55</strong></td>
-            <td>Sí, gradual</td>
-            <td>20% ($200)</td>
-            <td>15% ($150)</td>
-            <td>Resto en 6 tramos semanales.</td>
+            <td>Zona neutra · Expansión</td>
+            <td>20% hoy / <strong>15% hoy</strong> + resto en 6 compras semanales</td>
+            <td><strong>1.0x</strong> · Cuota estándar</td>
           </tr>
           <tr>
             <td><strong>55 – 70</strong></td>
-            <td>No comprar · Esperar</td>
-            <td>0% ($0)</td>
-            <td>0% ($0)</td>
-            <td>100% en liquidez hasta riesgo &lt; 50.</td>
+            <td>Mercado caliente</td>
+            <td><strong>0% hoy</strong> · 100% en liquidez esperando riesgo &lt; 50</td>
+            <td><strong>0.0x</strong> · Pausar y acumular liquidez</td>
           </tr>
           <tr>
             <td><strong>70 – 85</strong></td>
-            <td>No comprar · Riesgo alto</td>
-            <td>0% ($0)</td>
-            <td>0% ($0)</td>
-            <td>100% en espera (si ya tienes BTC: retirar 5%–10%).</td>
+            <td>Sobrecompra · Euforia inicial</td>
+            <td><strong>0% hoy</strong> (si ya tienes BTC: retirar 5%–10%)</td>
+            <td><strong>0.0x</strong> · Toma de ganancias escalonada</td>
           </tr>
           <tr>
             <td><strong>85 – 100</strong></td>
-            <td>No comprar · Burbuja</td>
-            <td>0% ($0)</td>
-            <td>0% ($0)</td>
-            <td>100% en espera (si ya tienes BTC: retirar 15%–25%).</td>
+            <td>Extremo de ciclo</td>
+            <td><strong>0% hoy</strong> (si ya tienes BTC: retirar 15%–25%)</td>
+            <td><strong>0.0x</strong> · Desriesgue fuerte</td>
           </tr>
         </tbody>
       </table>
 
       <div class="note-block note-green">
-        Cuando el mercado está en zona de oferta (0–20) pero sigue en tendencia bajista bajo la MM200, desplegar 50 % hoy asegura el precio de descuento y reservar el otro 50 % durante 4 semanas protege liquidez si el piso tarda en formarse.
+        Cuando el mercado marca zona de oferta (0–20) pero la <strong>Tendencia semanal</strong> sigue bajista bajo la MM200, desplegar 50 % hoy asegura el descuento y repartir el otro 50 % en 4 compras semanales protege tu liquidez si el piso tarda varias semanas en formarse.
       </div>
     </section>
 
     <section>
-      <h2>4. Tres frenos estructurales</h2>
+      <h2>4. Mi bitácora privada de compras DCA</h2>
+      <p>
+        Debajo de los 4 indicadores tienes tu propia bitácora personal para llevar el control real de tu estrategia DCA sin hojas de cálculo externas:
+      </p>
       <ul>
-        <li><strong>Veto semanal (2 domingos bajo MM200):</strong> detector de mercado bajista. Si los últimos dos cierres dominicales terminaron bajo la referencia de 200 días, modera el tamaño de entrada inmediata y bloquea cualquier clasificación de euforia alcista ante rebotes cortos.</li>
-        <li><strong>Recorte del 50 % por divergencia (&gt; 35 pts):</strong> si la distancia entre el sensor más alto y el más bajo supera 35 puntos, reduce la compra inmediata a la mitad por precaución.</li>
-        <li><strong>Histéresis de ±3 puntos:</strong> filtra oscilaciones menores en los bordes de zona para evitar señales contradictorias en días consecutivos.</li>
+        <li><strong>Registro de compras pasadas o de hoy:</strong> al elegir cualquier fecha desde 2011 hasta hoy, el campo <em>Precio BTC</em> se autocompleta con el precio histórico real de ese día (puedes ajustarlo al precio exacto de tu exchange). Con <strong>Usar compra de hoy</strong> precargas en un clic la fecha actual, el precio en vivo y el monto sugerido.</li>
+        <li><strong>Edición y orden flexible:</strong> puedes <strong>Editar</strong> o <strong>Eliminar</strong> cualquier compra, mover filas hacia arriba o abajo con los botones <code>↑</code> / <code>↓</code> (o arrastrando la fila) y reacomodar todo automáticamente en orden cronológico con <strong>Ordenar por fecha</strong> o haciendo clic en la columna <em>Fecha</em>.</li>
+        <li><strong>Resumen en vivo de tu posición:</strong> calcula al instante <strong>Total invertido</strong>, <strong>BTC acumulado</strong>, <strong>Precio promedio</strong> y <strong>Valor actual</strong> con tu ganancia o pérdida porcentual frente al precio en vivo.</li>
+        <li><strong>Importar / Exportar CSV y privacidad local:</strong> en tu PC las compras se guardan de forma atómica en <code>data/my_dca_purchases.json</code>, archivo excluido en <code>.gitignore</code> para que tus montos personales nunca se suban a GitHub.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Zonas de riesgo, registro diario y desglose técnico</h2>
+      <p>
+        La sección inferior resume el contexto estructural sin sobrecargar la pantalla:
+      </p>
+      <ul>
+        <li><strong>Zonas de riesgo y decisión + Reloj del ciclo:</strong> tabla de referencia rápida (<em>Riesgo</em>, <em>Fase</em>, <em>Decisión</em>) resaltando la zona activa junto al anillo de progreso de los 210,000 bloques.</li>
+        <li><strong>Registro diario del mercado:</strong> bitácora automática e inmutable (<em>append-only</em> en <code>data/history_v1.csv</code>) con fecha, precio, puntaje y fase de cada día, descargable en CSV.</li>
+        <li><strong>+ Ver desglose técnico avanzado:</strong> enlace desplegable en naranja donde puedes revisar y copiar la ficha técnica completa con todos los parámetros exactos.</li>
+        <li><strong>Tarjeta X y bilingüe ES / EN:</strong> genera una tarjeta visual <code>1200×675 PNG</code> lista para compartir y permite cambiar toda la interfaz entre español e inglés al instante.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. Velocidad, frenos de seguridad y arquitectura local</h2>
+      <ul>
+        <li><strong>Arranque instantáneo (&lt; 0.2 s) y descarga paralela:</strong> al abrir el panel local, BTC Watcher carga primero la instantánea guardada en disco (<code>data/dashboard_snapshot.json</code>) para mostrar todos los datos al instante y actualiza en segundo plano (<em>Stale-While-Revalidate</em>) consultando en paralelo Binance/Kraken, <code>mempool.space</code> (o Bitcoin Core RPC), CoinMetrics y BGeometrics.</li>
+        <li><strong>Tres frenos automáticos:</strong> (1) <em>Tendencia semanal bajista</em> tras 2 domingos bajo MM200/STH; (2) <em>Recorte del 50 %</em> si la brecha entre indicadores supera 35 puntos; y (3) <em>Histéresis de ±3 puntos</em> para evitar cambios bruscos de alerta en los bordes de zona.</li>
+        <li><strong>100 % verificable:</strong> sin cajas negras ni scores de terceros; toda la matemática corre en Python local con pruebas unitarias automatizadas que garantizan la causalidad y los respaldos.</li>
       </ul>
 
       <div class="note-block note-red">
-        Aviso metodológico: BTC Watcher v1.0 es una herramienta cuantitativa local de apoyo estadístico con horizonte plurianual; no constituye asesoramiento financiero personalizado.
+        <strong>Aviso metodológico:</strong> BTC Watcher v1.0 es una herramienta cuantitativa educativa y personal de apoyo estadístico con horizonte de largo plazo; no predice movimientos de corto plazo ni constituye asesoramiento financiero personalizado.
       </div>
     </section>
 
     <footer>
       <span>BTC Watcher v1.0 · Open Source (MIT)</span>
-      <span><a href="https://github.com/ElCaneloVZLA/btc-watcher" style="color:#71717a;text-decoration:none;">github.com/ElCaneloVZLA/btc-watcher</a></span>
+      <span>100 % local · Cero sesgo de futuro</span>
     </footer>
   </main>
 </body>
