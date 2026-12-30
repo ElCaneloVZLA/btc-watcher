@@ -3,9 +3,9 @@
 [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-Auto--Updated_Daily-f59e0b?style=for-the-badge)](https://elcanelovzla.github.io/btc-watcher/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3b82f6?style=for-the-badge)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/Tests-43%2F43_Passing-22c55e?style=for-the-badge)](#running-tests)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](./LICENSE)
+[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/License-PolyForm_Shield_1.0.0-10b981?style=for-the-badge)](./LICENSE)
 
-An **open-source, strictly causal (anti-retrofitting)** quantitative & on-chain Bitcoin risk monitor (`0–100`), synchronized DCA & capital-deployment advisor, and private local DCA purchase journal. Designed with minimalist subtraction aesthetics (**Satoshi** variable typography on matte obsidian), instant `< 0.2 s` local startup, and **$0/month** daily updates on GitHub Pages — with zero paid API keys required.
+An **auditable source-available, strictly causal (anti-retrofitting)** quantitative & on-chain Bitcoin risk monitor (`0–100`), synchronized DCA & capital-deployment advisor, and private local DCA purchase journal. Designed with minimalist subtraction aesthetics (**Satoshi** variable typography on matte obsidian), instant `< 0.2 s` local startup, and **$0/month** daily updates on GitHub Pages — with zero paid API keys required.
 
 <p align="center">
   <a href="https://elcanelovzla.github.io/btc-watcher/">
@@ -97,7 +97,7 @@ btc-watcher/
 │   ├── ci.yml                   # Automated pytest CI (Python 3.11 & 3.12)
 │   └── btc_watcher.yml          # Daily 00:15 UTC pipeline + snapshot & GitHub Pages refresh
 ├── WHITEPAPER.md                # Full Spanish Bluepaper / methodology guide in Markdown
-├── CONTRIBUTING.md              # Open-source contribution guidelines
+├── CONTRIBUTING.md              # Contribution & clean-room IP guidelines
 └── iniciar_btc_watcher.bat      # 1-click Windows local launcher
 ```
 
@@ -168,15 +168,24 @@ Verifies **43/43** unit and integration checks:
 
 ---
 
-## 🤝 Open Source & Contributing
+## 🤝 Source-Available & Contributing
 
-100% of this codebase is open-source under the **MIT License** — fork it, audit every formula, run it on your own node, or open a PR.
+100% of this codebase is publicly visible and auditable under the **[PolyForm Shield License 1.0.0](./LICENSE)** — audit every formula, run it locally or on your own node for non-competing use, or open a PR.
 
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a Pull Request.
 - Found a bug or have a quantitative idea? Open an **Issue** or follow the build in public on X: **[@ElCaneloVZLA](https://x.com/ElCaneloVZLA)**.
 
 ---
 
+## 🛡️ Protección Legal y Desarrollo Limpio / Legal Shield & Clean-Room Notice
+
+- **ES — Protección Anti-Competencia ([PolyForm Shield 1.0.0](./LICENSE) + [NOTICE](./NOTICE)):** El código y la metodología cuantitativa son públicos y gratuitos para consultar, auditar fórmulas y ejecutar de forma personal o en proyectos no competidores. **Queda estrictamente prohibido copiar, publicar o extraer sus archivos, pilares cuantitativos, fórmulas, parámetros o datos para construir, ofrecer (incluso gratis) o entrenar un producto, servicio o modelo competidor.**
+- **ES — Autoría 100% Limpia (*Clean-Room*):** Desarrollado de forma 100% independiente sobre series públicas y matemática causal propia, sin copiar binarios, indicadores cerrados ni archivos sujetos a licencias restrictivas (EULA) de terceros.
+- **EN — Anti-Competitor Protection ([PolyForm Shield 1.0.0](./LICENSE) + [NOTICE](./NOTICE)):** Source code and causal methodology are publicly visible and free to inspect, audit, and run locally for personal or non-competing purposes. **Copying, publishing, or extracting its files, quantitative pillars, formulas, calibration weights, or datasets to build, distribute (even free of charge), or train a competing financial/crypto product, service, or AI/ML model is strictly prohibited.**
+- **EN — 100% Clean-Room Engineering:** Independently engineered using public network series and original causal formulas, containing zero proprietary binaries or closed-EULA third-party files.
+
+---
+
 ## 📄 License
 
-MIT License — see [LICENSE](./LICENSE).
+**PolyForm Shield License 1.0.0** — see [LICENSE](./LICENSE) and [NOTICE](./NOTICE).

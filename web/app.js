@@ -133,7 +133,7 @@
       cRisk: "Riesgo",
       cPhase: "Fase",
       cTranche: "Tramo",
-      fMit: "100% Open Source (MIT)",
+      fMit: "Código Visible (PolyForm Shield)",
       fDisc: "Herramienta cuantitativa educativa. No constituye asesoramiento financiero.",
       statusSync: "Sincronizando...",
       statusBgSync: "Caché local · Actualizando en vivo...",
@@ -298,7 +298,7 @@
       cRisk: "Risk",
       cPhase: "Phase",
       cTranche: "Tranche",
-      fMit: "100% Open Source (MIT)",
+      fMit: "Source-Available (PolyForm Shield)",
       fDisc: "Educational quantitative tool. Not financial advice.",
       statusSync: "Syncing...",
       statusBgSync: "Local cache · Refreshing live...",
@@ -1652,7 +1652,7 @@
     ctx.textAlign = "left";
     ctx.fillStyle = "#71717a";
     ctx.font = `300 14px ${font}`;
-    ctx.fillText("100% Open Source (MIT)  ·  elcanelovzla.github.io/btc-watcher", 52, 634);
+    ctx.fillText("Source-Available (PolyForm Shield)  ·  elcanelovzla.github.io/btc-watcher", 52, 634);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#f7931a";

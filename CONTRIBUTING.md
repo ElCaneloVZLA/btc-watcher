@@ -1,6 +1,6 @@
 # Contributing to BTC Watcher
 
-Thanks for your interest in contributing! This entire project is **100% open-source under the MIT License** — bug reports, quantitative model improvements, new free data fallbacks, UI enhancements, and documentation improvements are all welcome.
+Thanks for your interest in contributing! This project is **100% source-available under the [PolyForm Shield License 1.0.0](./LICENSE)** (see also **[NOTICE](./NOTICE)**) — bug reports, quantitative model improvements, new free data fallbacks, UI enhancements, and documentation improvements for non-competing use are welcome.
 
 ## Core Engineering Principles
 
@@ -9,6 +9,7 @@ Thanks for your interest in contributing! This entire project is **100% open-sou
 3. **Python ↔ JavaScript Decision Parity:** If you change risk bands, capital deployment splits, multipliers, divergence cuts, or weekly trend veto logic in `src/dca_plan.py` / `src/backtest.py`, mirror the exact client-side recalculation in `web/app.js` so instant local updates and GitHub Pages stay 1:1 consistent.
 4. **Add Unit Tests:** Every model, provider fallback, cache/journal, backtest, or static export change must include unit tests in `tests/` and pass `pytest -v`.
 5. **Never Commit Private Data or Credentials:** Keep `.env`, API tokens, Telegram credentials, and `data/my_dca_purchases.json` (your personal DCA purchase log) out of commits (`.gitignore` already excludes them).
+6. **100% Clean-Room & Anti-Competitor Shield:** Never submit binaries (`*.exe`, `*.dll`), proprietary indicators, or datasets copied from closed-EULA third-party software. Under [PolyForm Shield License 1.0.0](./LICENSE), copying or extracting this repository's files, formulas, or data to build, distribute, or train a competing product or model is strictly prohibited.
 
 ## Local Development Setup
 

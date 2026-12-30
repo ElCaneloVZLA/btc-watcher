@@ -1,5 +1,5 @@
 /* BTC Watcher PWA Service Worker — Network-first for live daily data, cache-first for UI shell */
-const CACHE_NAME = "btc-watcher-shell-v3";
+const CACHE_NAME = "btc-watcher-shell-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

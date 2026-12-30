@@ -14,6 +14,7 @@
 
 ## Verification & Local Rules
 - **No look-ahead bias:** never introduce full-sample curve fits or future-leaking normalization into `risk_engine.py` or `indicators.py`.
+- **Legal Shield & Clean-Room (`PolyForm Shield 1.0.0`):** NEVER copy, import, or commit proprietary files, indicators, or binaries (`*.exe`, `*.dll`) from closed-EULA third-party software. Keep `LICENSE` (`PolyForm Shield License 1.0.0`) and `NOTICE` intact so third parties are prohibited from copying this project's files/formulas/data to build or train a competing product.
 - **Privacy:** `data/my_dca_purchases.json` and `.env` are private local data — NEVER commit or export them into `docs/`.
 - **Definition of Done:** before reporting any change as complete, run `.venv\Scripts\python.exe -m pytest -v` and, for UI edits in `web/`, verify the dashboard renders cleanly in the browser with zero console errors.
 - Keep `WHITEPAPER.md` and `web/bluepaper.html` synchronized when changing risk formulas or bands.

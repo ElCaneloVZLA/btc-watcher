@@ -1,7 +1,7 @@
 {
   "name": "BTC Watcher — Quantitative Bitcoin Risk Engine",
   "short_name": "BTC Watcher",
-  "description": "Anti-retrofitting quantitative & on-chain Bitcoin risk monitor (0-100), synchronized DCA advisor, and private purchase journal. 100% Open Source (MIT).",
+  "description": "Anti-retrofitting quantitative & on-chain Bitcoin risk monitor (0-100), synchronized DCA advisor, and private purchase journal. Source-Available (PolyForm Shield 1.0.0).",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#080809",
