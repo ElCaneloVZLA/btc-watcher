@@ -85,7 +85,7 @@ btc-watcher/
 │   └── main.py                  # CLI entrypoint (--dry-run, --seed-check, --dashboard)
 ├── web/                         # Source UI (HTML/CSS/JS, Bluepaper, Satoshi font, PWA manifest & SW)
 ├── docs/                        # Auto-exported live static dashboard served by GitHub Pages
-├── assets/                      # README preview screenshot
+├── assets/                      # README preview screenshot & Windows desktop icon (btc-watcher.ico)
 ├── data/
 │   ├── btc_seed_2011_2017.csv   # Public early BTC OHLCV seed (2010–2017) for reproducibility
 │   ├── dashboard_snapshot.json  # Pre-seeded snapshot for instant (<0.2s) local startup + background SWR
@@ -98,7 +98,9 @@ btc-watcher/
 │   └── btc_watcher.yml          # Daily 00:15 UTC pipeline + snapshot & GitHub Pages refresh
 ├── WHITEPAPER.md                # Full Spanish Bluepaper / methodology guide in Markdown
 ├── CONTRIBUTING.md              # Contribution & clean-room IP guidelines
-└── iniciar_btc_watcher.bat      # 1-click Windows local launcher
+├── iniciar_btc_watcher.bat      # 1-click Windows entrypoint (delegates silently to .vbs)
+├── iniciar_btc_watcher.vbs      # Windowless VBScript wrapper (zero black console flashes)
+└── iniciar_btc_watcher.ps1      # Silent Windows launcher (health check, auto-open browser & -Stop switch)
 ```
 
 ---
@@ -126,7 +128,7 @@ pip install -r requirements.txt
 python -m src.dashboard
 ```
 
-*(On Windows, you can also double-click `iniciar_btc_watcher.bat` — it creates `.venv`, installs dependencies on first run, and launches `http://localhost:8789` automatically.)*
+*(On Windows, you can also double-click `iniciar_btc_watcher.bat` or `iniciar_btc_watcher.vbs` — it launches completely silently with zero black console windows, avoids duplicate instances if already running, opens `http://localhost:8789` automatically, and supports `-Stop` via `iniciar_btc_watcher.ps1 -Stop` for clean shutdown.)*
 
 ### Other Useful CLI Modes
 
