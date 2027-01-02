@@ -7,3 +7,4 @@ date_utc,model_version,price_usd,fair_value_usd,rainbow_band,nupl_raw,momentum_r
 2026-12-30,v1.0,48026.77,148741.87,Liquidación extrema,-0.007995,68147.07,MM200,982232,67.7295,3.7281,11.5257,8.4576,10.0544,8.0358,7.7977,False,True,False,Capitulación / Valor extremo,2.5,250
 2026-12-31,v1.0,51470.07,148804.52,Liquidación extrema,-0.026048,68085.55,MM200,982382,67.801,4.8096,10.8518,12.9889,9.9199,9.0712,8.1793,False,True,False,Capitulación / Valor extremo,2.5,250
 2027-01-01,v1.0,49123.29,148855.22,Liquidación extrema,0.011214,67989.09,MM200,982545,67.8786,4.1461,12.1377,9.7008,9.7746,8.6169,7.9916,False,True,False,Capitulación / Valor extremo,2.5,250
+2027-01-02,v1.0,47013.07,148907.28,Liquidación extrema,-0.000025,67887.07,MM200,982693,67.949,3.0795,11.7662,7.7945,9.6434,7.7192,8.6866,False,True,False,Capitulación / Valor extremo,2.5,250
